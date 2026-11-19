@@ -4,7 +4,29 @@ A simple JavaFX desktop client for the backend's `delete` branch.
 The interface uses a light theme only. Administrator management lives in the
 backend's web pages.
 
-## Run
+## Portable Windows application
+
+Download or copy `target/delete/PR-Workspace-Windows-x64.zip`, extract the entire
+archive, then open `application/application.exe`. Java is included; no installer,
+JDK, or Maven is needed to run it. Keep the included `app` and `runtime` folders
+beside the executable when moving or sharing it.
+
+The portable app connects to `https://project-backend-vopy.onrender.com`.
+Sign in or create an account; an internet connection is required.
+
+To rebuild the portable package on Windows with JDK 22:
+
+```powershell
+.\build-portable.ps1
+```
+
+You can pass `-JdkPath 'C:\Program Files\Java\jdk-22'` if needed.
+The script builds a Java runtime with JavaFX and HTTPS providers, creates
+`target/delete/portable/application/application.exe`, and writes the ZIP.
+Generated packages stay under the ignored `target` folder.
+For the packaging format, see [Oracle's jpackage overview](https://docs.oracle.com/en/java/javase/22/jpackage/packaging-overview.html).
+
+## Run from source
 
 Install JDK 22, then run:
 
@@ -16,10 +38,10 @@ The launcher finds the installed JDK when `JAVA_HOME` is unset and starts the
 included Maven wrapper. It does not change your system environment. You can
 also run `.\mvnw.cmd javafx:run` when `JAVA_HOME` is already configured.
 
-Start the backend from its folder with `docker compose up -d --build --wait`,
-then sign in or create an account. The client connects directly to
-`http://127.0.0.1:8001`; there is no API-address field on the login screen.
-If the backend is stopped, the client shows a clear connection message.
+Sign in or create an account. The client connects directly to
+`https://project-backend-vopy.onrender.com`; there is no API-address field on the
+login screen. The API base address excludes `/docs`, which is the documentation
+page. If the backend is unavailable, the client shows a connection message.
 
 Project settings live in
 `src/main/java/com/aniruddho_roy/delete/delete/additional/Constants.java`:
@@ -59,11 +81,10 @@ administrator status does not provide project management rights. Database
 connections and saved queries can be edited by their creator or the manager.
 Managers can see all project query runs; other members see their own.
 
-Database connections are opened by the backend. For the bundled MySQL service,
-use host `mysql` and port `3306` (the form defaults). For a database on your
-computer, use `host.docker.internal` and its published port, such as `3308`.
-Inside Docker, `127.0.0.1` refers to the backend container. Workbench runs on
-your computer and still uses `127.0.0.1:3308` for the bundled database.
+Database connections are opened by the deployed backend, so use a database
+hostname and port reachable from Render. A database running only on your
+computer cannot be reached using `localhost`, `mysql`, or `host.docker.internal`
+from Render. The `mysql:3306` defaults apply to the local Docker Compose setup.
 
 Messages and support replies refresh every five seconds while their screen is
 open. Polling stops when navigating away or signing out. Network requests run
@@ -94,7 +115,7 @@ the current request; the account summary tracks successful analysis counts.
 ## Administration
 
 Open the running backend's `/admin` page (normally
-`http://127.0.0.1:8001/admin`) to manage users, plans, redeem codes, prompts,
+`https://project-backend-vopy.onrender.com/admin`) to manage users, plans, redeem codes, prompts,
 shared models, and support tickets. The desktop app has no admin management
 screens.
 
