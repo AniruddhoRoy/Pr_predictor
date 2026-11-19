@@ -26,6 +26,7 @@ public class Main extends Application {
     private long generation;
 
     @Override public void start(Stage stage) {
+        Ui.owner = stage;
         var scene = new Scene(root, 1220, 820);
         scene.getStylesheets().add(getClass().getResource("/css/light.css").toExternalForm());
         stage.setTitle("PR Workspace"); stage.setMinWidth(940); stage.setMinHeight(660);
@@ -44,28 +45,32 @@ public class Main extends Application {
     }
     public void call(Node busy, Callable<JsonNode> work, Consumer<JsonNode> done) {
         long current = generation;
-        if (busy != null) busy.setDisable(true);
+        Object request = new Object();
+        if (busy != null) { busy.getProperties().put("request", request); busy.setDisable(true); }
         status.setText("Working…");
         Thread.startVirtualThread(() -> {
             try {
                 JsonNode value = work.call();
                 Platform.runLater(() -> {
-                    if (busy != null) busy.setDisable(false);
-                    if (current != generation) return;
+                    if (!finish(busy, request, current)) return;
                     status.setText(""); done.accept(value);
                 });
             } catch (Exception error) {
                 Platform.runLater(() -> {
-                    if (busy != null) busy.setDisable(false);
-                    if (current != generation) return;
+                    if (!finish(busy, request, current)) return;
                     if (error instanceof Api.ApiError e && e.status == 401 && api.token != null) login();
                     status.setText(error.getMessage() == null ? "Could not connect to the server." : error.getMessage());
                 });
             }
         });
     }
+    private boolean finish(Node busy, Object request, long current) {
+        if (busy != null && busy.getProperties().get("request") != request) return false;
+        if (busy != null) { busy.getProperties().remove("request"); busy.setDisable(false); }
+        return current == generation;
+    }
     public void refreshCredits() {
-        call(null, () -> api.get("/user/me/credits"), n -> credits.setText(n.path("usage_limit").asText() + " AI credits"));
+        call(credits, () -> api.get("/user/me/credits"), n -> credits.setText(n.path("usage_limit").asText() + " AI credits"));
     }
     public void login() {
         api.token = null; user = null; root.setLeft(null);
@@ -78,8 +83,9 @@ public class Main extends Application {
             form.setMaxWidth(480); form.getStyleClass().add("card");
             var signIn = primary("Sign in", () -> {
                 api.baseUrl = server.getText().strip();
+                var credentials = data("email", email.getText().strip(), "password", password.getText());
                 call(form, () -> {
-                    var result = api.post("/auth/login", data("email", email.getText().strip(), "password", password.getText()));
+                    var result = api.post("/auth/login", credentials);
                     api.token = result.path("access_token").asText();
                     try { return api.get("/auth/me"); } catch (Exception e) { api.token = null; throw e; }
                 }, n -> { user = n; home(); });

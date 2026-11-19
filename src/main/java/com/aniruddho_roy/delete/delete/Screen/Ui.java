@@ -14,6 +14,11 @@ import java.util.function.Supplier;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
 
 public class Ui {
+    public static javafx.stage.Window owner;
+    public static void decorate(Dialog<?> dialog) {
+        if (owner != null) dialog.initOwner(owner);
+        dialog.getDialogPane().getStylesheets().add(Ui.class.getResource("/css/light.css").toExternalForm());
+    }
     public static Label label(String text, String style) {
         var label = new Label(text); label.setWrapText(true); label.getStyleClass().add(style); return label;
     }
@@ -58,17 +63,17 @@ public class Ui {
     }
     public static void info(String title, String text) {
         var alert = new Alert(Alert.AlertType.INFORMATION, text, ButtonType.OK);
-        alert.setTitle(title); alert.setHeaderText(null); alert.showAndWait();
+        decorate(alert); alert.setTitle(title); alert.setHeaderText(null); alert.showAndWait();
     }
     public static boolean confirm(String text) {
         var alert = new Alert(Alert.AlertType.CONFIRMATION, text, ButtonType.CANCEL, ButtonType.OK);
-        alert.setTitle("Confirm"); alert.setHeaderText(null);
+        decorate(alert); alert.setTitle("Confirm"); alert.setHeaderText(null);
         return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
     public static void detail(String title, String text) {
         var area = new TextArea(text); area.setEditable(false); area.setWrapText(true);
         area.setPrefSize(760, 450);
-        var dialog = new Dialog<Void>(); dialog.setTitle(title);
+        var dialog = new Dialog<Void>(); decorate(dialog); dialog.setTitle(title);
         dialog.getDialogPane().setContent(area); dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         dialog.setResizable(true); dialog.showAndWait();
     }
@@ -93,7 +98,7 @@ public class Ui {
         final LinkedHashMap<String, Supplier<Object>> values = new LinkedHashMap<>();
         final List<TextInputControl> required = new ArrayList<>();
         public Form(String title) {
-            dialog.setTitle(title); dialog.setResizable(true);
+            decorate(dialog); dialog.setTitle(title); dialog.setResizable(true);
             box.setPadding(new Insets(16)); box.setPrefWidth(460);
             var scroll = Ui.scroll(box); scroll.setMaxHeight(600);
             dialog.getDialogPane().setContent(scroll);
@@ -147,7 +152,10 @@ public class Ui {
             add(key, label, input, () -> input.getValue() == null ? null : input.getValue().toString());
         }
         public void add(String key, String label, Node input, Supplier<Object> value) {
-            if (!label.isEmpty()) box.getChildren().add(new Label(label));
+            input.setId(key);
+            if (!label.isEmpty()) {
+                var caption = new Label(label); caption.setLabelFor(input); box.getChildren().add(caption);
+            }
             box.getChildren().add(input); values.put(key, value);
         }
         public Optional<ObjectNode> show() { return dialog.showAndWait(); }

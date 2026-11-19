@@ -29,14 +29,14 @@ public class QueryResults {
         var content = page("Query result", result.path("row_count").asInt() + " rows · "
                 + result.path("affected_rows").asInt() + " affected rows"
                 + (result.path("truncated").asBoolean() ? " · Showing the first 500 rows" : ""), table);
-        var dialog = new Dialog<Void>(); dialog.setTitle("Query result"); dialog.setResizable(true);
+        var dialog = new Dialog<Void>(); decorate(dialog); dialog.setTitle("Query result"); dialog.setResizable(true);
         dialog.getDialogPane().setContent(content); dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         dialog.showAndWait();
     }
     public static void schema(JsonNode schema) {
         var columns = table("Table", "table_name", "Column", "column_name", "Type", "column_type", "Nullable", "is_nullable", "Key", "column_key");
         rows(columns, schema.path("columns")); columns.setPrefSize(800, 400);
-        var dialog = new Dialog<Void>(); dialog.setTitle("Schema · " + text(schema, "database")); dialog.setResizable(true);
+        var dialog = new Dialog<Void>(); decorate(dialog); dialog.setTitle("Schema · " + text(schema, "database")); dialog.setResizable(true);
         dialog.getDialogPane().setContent(columns); dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE); dialog.showAndWait();
     }
 }

@@ -32,7 +32,8 @@ public class SupportPage extends VBox {
                     var ticket = selected(tickets);
                     if (ticket == null || draft.getText().isBlank()) return;
                     if (text(ticket, "status").equals("closed")) { info("Ticket closed", "Support must reopen this ticket before you can reply."); return; }
-                    app.call(draft, () -> app.api.post("/support/" + id(ticket) + "/messages", data("message", draft.getText())),
+                    String message = draft.getText();
+                    app.call(draft, () -> app.api.post("/support/" + id(ticket) + "/messages", data("message", message)),
                             n -> { draft.clear(); messageOffset = 0; refreshMessages(); loadTickets(id(ticket)); });
                 }), button("Read selected reply", () -> {
                     var m = selected(messages); if (m != null) detail(text(m, "sender_name"), text(m, "message"));
@@ -53,8 +54,13 @@ public class SupportPage extends VBox {
         if (ticket == null) { messages.getItems().clear(); return; }
         if (messages.isDisabled()) return;
         String ticketId = id(ticket); int page = messageOffset;
-        app.call(messages, () -> app.api.get("/support/" + ticketId + "/messages?limit=50&offset=" + page), n -> {
-            if (id(tickets.getSelectionModel().getSelectedItem()).equals(ticketId) && messageOffset == page) rows(messages, n);
+        app.call(messages, () -> data("messages", app.api.get("/support/" + ticketId + "/messages?limit=50&offset=" + page),
+                "ticket", app.api.get("/support/" + ticketId)), n -> {
+            if (id(tickets.getSelectionModel().getSelectedItem()).equals(ticketId) && messageOffset == page) {
+                ((com.fasterxml.jackson.databind.node.ObjectNode) tickets.getSelectionModel().getSelectedItem())
+                        .setAll((com.fasterxml.jackson.databind.node.ObjectNode) n.path("ticket"));
+                tickets.refresh(); rows(messages, n.path("messages"));
+            }
         });
     }
 }
