@@ -12,12 +12,13 @@ import javafx.util.StringConverter;
 import java.util.*;
 import java.util.function.Supplier;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 
 public class Ui {
     public static javafx.stage.Window owner;
     public static void decorate(Dialog<?> dialog) {
         if (owner != null) dialog.initOwner(owner);
-        dialog.getDialogPane().getStylesheets().add(Ui.class.getResource("/css/light.css").toExternalForm());
+        dialog.getDialogPane().getStylesheets().add(Ui.class.getResource(LIGHT_STYLESHEET).toExternalForm());
     }
     public static Label label(String text, String style) {
         var label = new Label(text); label.setWrapText(true); label.getStyleClass().add(style); return label;

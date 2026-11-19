@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 
 public class TasksPage extends VBox {
@@ -35,12 +36,12 @@ public class TasksPage extends VBox {
         }));
         getChildren().add(page(project == null ? "My private tasks" : "Project tasks",
                 project == null ? "Only you can view and manage these tasks." : "Members can view tasks. The project manager manages them.",
-                actions, tasks, bar(button("Previous", () -> { offset = Math.max(0, offset - 50); reload(); }),
-                button("Next", () -> { if (tasks.getItems().size() == 50) { offset += 50; reload(); } }))));
+                actions, tasks, bar(button("Previous", () -> { offset = Math.max(0, offset - PAGE_SIZE); reload(); }),
+                button("Next", () -> { if (tasks.getItems().size() == PAGE_SIZE) { offset += PAGE_SIZE; reload(); } }))));
         reload();
     }
     void reload() {
-        String path = "/task?limit=50&offset=" + offset
+        String path = "/task?limit=" + PAGE_SIZE + "&offset=" + offset
                 + (project == null ? "" : "&project_id=" + id(project))
                 + (status.getValue().equals("all") ? "" : "&status=" + status.getValue());
         app.call(tasks, () -> data("tasks", app.api.get(path),

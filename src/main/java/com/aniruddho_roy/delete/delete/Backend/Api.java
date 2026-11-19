@@ -2,17 +2,22 @@ package com.aniruddho_roy.delete.delete.Backend;
 
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 
 public class Api {
     public static final ObjectMapper JSON = new ObjectMapper();
-    public String baseUrl = System.getenv().getOrDefault("API_URL", "http://127.0.0.1:8000");
+    private final String baseUrl;
     public volatile String token;
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS)).build();
+
+    public Api() { this(API_SERVER_URL); }
+    public Api(String baseUrl) { this.baseUrl = baseUrl.replaceAll("/+$", ""); }
 
     public JsonNode get(String path) throws Exception { return request("GET", path, null); }
     public JsonNode post(String path, JsonNode body) throws Exception { return request("POST", path, body); }
@@ -20,16 +25,23 @@ public class Api {
     public JsonNode delete(String path) throws Exception { return request("DELETE", path, null); }
 
     public JsonNode request(String method, String path, JsonNode body) throws Exception {
-        var uri = URI.create(baseUrl.replaceAll("/+$", "") + path);
+        var uri = URI.create(baseUrl + path);
         if (!"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme()))
             throw new IllegalArgumentException("Use an http:// or https:// server address.");
-        var builder = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(120))
+        var builder = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS))
                 .header("Accept", "application/json").header("Content-Type", "application/json");
         if (token != null) builder.header("Authorization", "Bearer " + token);
-        var response = http.send(builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
-                : HttpRequest.BodyPublishers.ofString(body.toString())).build(), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response;
+        try {
+            response = http.send(builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
+                    : HttpRequest.BodyPublishers.ofString(body.toString())).build(), HttpResponse.BodyHandlers.ofString());
+        } catch (HttpTimeoutException error) {
+            throw new ApiError(0, "The backend request timed out. Please try again.");
+        } catch (IOException error) {
+            throw new ApiError(0, "Cannot connect to the backend at " + baseUrl + ". Start the backend and try again.");
+        }
         JsonNode result;
-        try { result = JSON.readTree(response.body()); }
+        try { result = JSON.readTree(response.body()); if (result == null) result = NullNode.instance; }
         catch (Exception e) { throw new ApiError(response.statusCode(), "Server returned an unreadable response."); }
         if (response.statusCode() >= 400) {
             var detail = result.path("detail");

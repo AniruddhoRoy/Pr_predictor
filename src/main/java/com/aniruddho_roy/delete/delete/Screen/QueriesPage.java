@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 
 public class QueriesPage extends VBox {
@@ -56,8 +57,8 @@ public class QueriesPage extends VBox {
                 }), button("View executed SQL", () -> {
                     var run = selected(runs); if (run != null) detail("Executed SQL", text(run, "sql_code"));
                 }), button("All history", () -> { historyFilter = ""; offset = 0; historyLabel.setText("All query history"); loadRuns(); }),
-                button("Older runs", () -> { if (runs.getItems().size() == 50) { offset += 50; loadRuns(); } }),
-                button("Newer runs", () -> { offset = Math.max(0, offset - 50); loadRuns(); }))));
+                button("Older runs", () -> { if (runs.getItems().size() == PAGE_SIZE) { offset += PAGE_SIZE; loadRuns(); } }),
+                button("Newer runs", () -> { offset = Math.max(0, offset - PAGE_SIZE); loadRuns(); }))));
         loadConnections(null);
     }
     String base(JsonNode connection) { return "/queries/connections/" + id(connection); }
@@ -87,7 +88,7 @@ public class QueriesPage extends VBox {
     void loadRuns() {
         var c = connections.getValue(); if (c == null) return;
         String current = id(c), filter = historyFilter; int page = offset;
-        app.call(runs, () -> app.api.get(base(c) + "/runs?limit=50&offset=" + page
+        app.call(runs, () -> app.api.get(base(c) + "/runs?limit=" + PAGE_SIZE + "&offset=" + page
                 + (filter.isEmpty() ? "" : "&saved_query_id=" + filter)), n -> {
             if (id(connections.getValue()).equals(current) && filter.equals(historyFilter) && offset == page) rows(runs, n);
         });

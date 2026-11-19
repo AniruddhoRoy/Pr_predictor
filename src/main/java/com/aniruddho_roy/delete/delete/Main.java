@@ -14,10 +14,11 @@ import javafx.util.Duration;
 import java.util.concurrent.Callable;
 import java.util.function.*;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 
 public class Main extends Application {
-    public final Api api = new Api();
+    public final Api api;
     public JsonNode user;
     public final BorderPane root = new BorderPane();
     private final Label status = new Label();
@@ -25,13 +26,19 @@ public class Main extends Application {
     private Timeline poll;
     private long generation;
 
+    public Main() { this(new Api()); }
+    public Main(Api api) { this.api = api; }
+
     @Override public void start(Stage stage) {
         Ui.owner = stage;
-        var scene = new Scene(root, 1220, 820);
-        scene.getStylesheets().add(getClass().getResource("/css/light.css").toExternalForm());
-        stage.setTitle("PR Workspace"); stage.setMinWidth(940); stage.setMinHeight(660);
+        var scene = new Scene(root);
+        scene.getStylesheets().add(getClass().getResource(LIGHT_STYLESHEET).toExternalForm());
+        stage.setTitle(APPLICATION_NAME);
+        stage.setResizable(false);
         status.setWrapText(true);
-        stage.setScene(scene); login(); stage.show();
+        stage.setScene(scene);
+        stage.setWidth(APPLICATION_WIDTH); stage.setHeight(APPLICATION_HEIGHT);
+        login(); stage.show();
     }
     public String userId() { return id(user); }
     public void show(Supplier<Node> view) {
@@ -40,7 +47,7 @@ public class Main extends Application {
     }
     public void poll(Runnable refresh) {
         if (poll != null) poll.stop();
-        poll = new Timeline(new KeyFrame(Duration.seconds(5), e -> refresh.run()));
+        poll = new Timeline(new KeyFrame(Duration.seconds(MESSAGE_POLL_SECONDS), e -> refresh.run()));
         poll.setCycleCount(Timeline.INDEFINITE); poll.play();
     }
     public void call(Node busy, Callable<JsonNode> work, Consumer<JsonNode> done) {
@@ -76,13 +83,11 @@ public class Main extends Application {
         api.token = null; user = null; root.setLeft(null);
         root.setBottom(status); BorderPane.setMargin(status, new Insets(12, 24, 12, 24));
         show(() -> {
-            var server = new TextField(api.baseUrl);
             var email = new TextField(); email.setPromptText("Email address");
             var password = new PasswordField(); password.setPromptText("Password");
-            var form = page("Welcome to PR Workspace", "Your projects, tasks, and AI tools in one place.");
-            form.setMaxWidth(480); form.getStyleClass().add("card");
+            var form = page("Welcome to " + APPLICATION_NAME, "Your projects, tasks, and AI tools in one place.");
+            form.setMaxWidth(LOGIN_FORM_WIDTH); form.getStyleClass().add("card");
             var signIn = primary("Sign in", () -> {
-                api.baseUrl = server.getText().strip();
                 var credentials = data("email", email.getText().strip(), "password", password.getText());
                 call(form, () -> {
                     var result = api.post("/auth/login", credentials);
@@ -91,8 +96,8 @@ public class Main extends Application {
                 }, n -> { user = n; home(); });
             });
             signIn.setDefaultButton(true);
-            form.getChildren().addAll(new Label("API server"), server, new Label("Email"), email,
-                    new Label("Password"), password, bar(signIn, button("Create account", () -> { api.baseUrl = server.getText().strip(); register(); })));
+            form.getChildren().addAll(new Label("Email"), email,
+                    new Label("Password"), password, bar(signIn, button("Create account", this::register)));
             var wrap = new StackPane(form); wrap.setPadding(new Insets(40)); return wrap;
         });
     }
@@ -104,8 +109,8 @@ public class Main extends Application {
                 n -> info("Account created", "You can now sign in.")));
     }
     public void home() {
-        var sidebar = new VBox(12, label("PR Workspace", "brand"), label(text(user, "full_name"), "muted"), credits);
-        sidebar.setPadding(new Insets(24, 18, 24, 18)); sidebar.setPrefWidth(220); sidebar.getStyleClass().add("sidebar");
+        var sidebar = new VBox(12, label(APPLICATION_NAME, "brand"), label(text(user, "full_name"), "muted"), credits);
+        sidebar.setPadding(new Insets(24, 18, 24, 18)); sidebar.setPrefWidth(SIDEBAR_WIDTH); sidebar.getStyleClass().add("sidebar");
         sidebar.getChildren().add(button("Projects", () -> show(() -> new ProjectsPage(this))));
         sidebar.getChildren().add(button("Private tasks", () -> show(() -> new TasksPage(this, null))));
         sidebar.getChildren().add(button("AI models", () -> show(() -> new ModelsPage(this))));

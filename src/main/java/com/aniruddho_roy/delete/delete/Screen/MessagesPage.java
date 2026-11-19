@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 
 public class MessagesPage extends VBox {
@@ -35,8 +36,8 @@ public class MessagesPage extends VBox {
                 }), button("Delete my message", () -> {
                     var m = mine(); if (m != null && confirm("Delete this message?"))
                         app.call(messages, () -> app.api.delete("/conversation/messages/" + id(m)), n -> refresh());
-                }), button("Older", () -> { if (messages.getItems().size() == 50) { offset += 50; refresh(); } }),
-                button("Newer", () -> { offset = Math.max(0, offset - 50); refresh(); }))));
+                }), button("Older", () -> { if (messages.getItems().size() == PAGE_SIZE) { offset += PAGE_SIZE; refresh(); } }),
+                button("Newer", () -> { offset = Math.max(0, offset - PAGE_SIZE); refresh(); }))));
         loadChats(person); app.poll(this::refresh);
     }
     void loadChats(JsonNode person) {
@@ -64,7 +65,7 @@ public class MessagesPage extends VBox {
         String current = path(); int page = offset;
         if (current == null) { messages.getItems().clear(); return; }
         if (messages.isDisabled()) return;
-        app.call(messages, () -> app.api.get(current + "?limit=50&offset=" + page), n -> {
+        app.call(messages, () -> app.api.get(current + "?limit=" + PAGE_SIZE + "&offset=" + page), n -> {
             if (current.equals(path()) && page == offset) rows(messages, n);
         });
     }

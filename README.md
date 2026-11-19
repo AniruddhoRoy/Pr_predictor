@@ -6,18 +6,30 @@ backend's web pages.
 
 ## Run
 
-Use JDK 22 and the included Maven wrapper. If `JAVA_HOME` is not already set,
-point it to your JDK installation, for example:
+Install JDK 22, then run:
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-22'
-.\mvnw.cmd javafx:run
+.\run.ps1
 ```
 
-Start the backend with `python run.py`, then sign in or create an account.
-The default API address is `http://127.0.0.1:8000`. Change it on the sign-in
-screen or set `API_URL` before launching. Tokens stay in memory and are cleared
-on sign-out; passwords and database/model secrets are not saved by the client.
+The launcher finds the installed JDK when `JAVA_HOME` is unset and starts the
+included Maven wrapper. It does not change your system environment. You can
+also run `.\mvnw.cmd javafx:run` when `JAVA_HOME` is already configured.
+
+Start the backend from its folder with `.\.venv\Scripts\python.exe run.py`,
+then sign in or create an account. The client connects directly to
+`http://127.0.0.1:8001`; there is no API-address field on the login screen.
+If the backend is stopped, the client shows a clear connection message.
+
+Project settings live in
+`src/main/java/com/aniruddho_roy/delete/delete/additional/Constants.java`:
+the application name, API server URL, fixed 1220 × 820 window size, light
+stylesheet, sidebar/login widths, polling interval, page size, and timeouts.
+Edit that file and rebuild to change these settings. The main window cannot
+be resized.
+
+Tokens stay in memory and are cleared on sign-out; passwords and database/model
+secrets are not saved by the client.
 
 ## Screens
 
@@ -57,7 +69,7 @@ the current request and is not stored as review history.
 ## Administration
 
 Open the running backend's `/admin` page (normally
-`http://127.0.0.1:8000/admin`) to manage users, plans, redeem codes, prompts,
+`http://127.0.0.1:8001/admin`) to manage users, plans, redeem codes, prompts,
 shared models, and support tickets. The desktop app has no admin management
 screens.
 

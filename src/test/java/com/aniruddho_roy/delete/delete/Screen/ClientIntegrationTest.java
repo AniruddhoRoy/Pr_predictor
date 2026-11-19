@@ -13,6 +13,7 @@ import java.util.concurrent.*;
 import java.util.function.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ClientIntegrationTest {
@@ -80,13 +81,31 @@ class ClientIntegrationTest {
         owner = client("OWNER"); member = client("MEMBER"); admin = client("ADMIN");
         project = owner.get("/projects/" + env("PROJECT"));
         fx(() -> {
-            app = new Main(); stage = new Stage(); app.start(stage); stage.setTitle("PR Workspace · UI verification");
-            app.api.baseUrl = env("URL"); app.api.token = env("OWNER_TOKEN"); app.user = owner.get("/auth/me"); app.home();
+            app = new Main(new Api(env("URL"))); stage = new Stage(); app.start(stage); stage.setTitle(APPLICATION_NAME + " · UI verification");
+            app.api.token = env("OWNER_TOKEN"); app.user = owner.get("/auth/me"); app.home();
             return null;
         });
     }
     static Api client(String actor) {
-        var client = new Api(); client.baseUrl = env("URL"); client.token = env(actor + "_TOKEN"); return client;
+        var client = new Api(env("URL")); client.token = env(actor + "_TOKEN"); return client;
+    }
+    @Test @Order(0) void fixedWindowAndInternalSettings() throws Exception {
+        assertFalse(fx(() -> stage.isResizable()));
+        assertEquals(APPLICATION_WIDTH, fx(() -> stage.getWidth()), 1.0);
+        assertEquals(APPLICATION_HEIGHT, fx(() -> stage.getHeight()), 1.0);
+        var profile = owner.get("/auth/me");
+        fx(() -> { app.login(); return null; });
+        assertFalse(fx(() -> nodes(app.root).stream().anyMatch(n -> n instanceof Label label && label.getText().equals("API server"))));
+        assertEquals(2L, fx(() -> nodes(app.root.getCenter()).stream().filter(n -> n instanceof TextField).count()));
+        fx(() -> { app.api.token = env("OWNER_TOKEN"); app.user = profile; app.home(); return null; });
+    }
+    @Test @Order(0) void offlineServerHasAnActionableError() throws Exception {
+        int port;
+        try (var socket = new java.net.ServerSocket(0)) { port = socket.getLocalPort(); }
+        var offline = new Api("http://127.0.0.1:" + port);
+        var error = assertThrows(Api.ApiError.class, () -> offline.get("/health"));
+        assertEquals(0, error.status);
+        assertTrue(error.getMessage().contains("Start the backend"));
     }
     @Test @Order(1) void privateTaskFormsAndProjectPermissions() throws Exception {
         var page = fx(() -> { app.show(() -> new TasksPage(app, null)); return (TasksPage)((ScrollPane)app.root.getCenter()).getContent(); });
@@ -179,7 +198,7 @@ class ClientIntegrationTest {
         assertTrue(fx(() -> hasButton(app.root, "Projects") && hasButton(app.root,"People")));
         assertFalse(fx(() -> hasButton(app.root,"Manage users") || hasButton(app.root,"Prompts") || hasButton(app.root,"Theme")));
         assertEquals(1, fx(() -> stage.getScene().getStylesheets().size()));
-        assertTrue(fx(() -> stage.getScene().getStylesheets().getFirst().endsWith("/css/light.css")));
+        assertTrue(fx(() -> stage.getScene().getStylesheets().getFirst().endsWith(LIGHT_STYLESHEET)));
         assertEquals(403, assertThrows(Api.ApiError.class, () -> owner.get("/admin/me")).status);
         assertTrue(admin.get("/admin/me").path("is_admin").asBoolean());
     }
