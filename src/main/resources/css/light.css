@@ -1,0 +1,26 @@
+.root { -fx-font-family: "Segoe UI"; -fx-font-size: 14px; -fx-background-color: #f5f7fb; -fx-text-fill: #17263e; -fx-accent: #2563eb; -fx-focus-color: #2563eb; -fx-faint-focus-color: transparent; }
+.label { -fx-text-fill: #17263e; }
+.title { -fx-font-size: 28px; -fx-font-weight: bold; }
+.heading { -fx-font-size: 18px; -fx-font-weight: bold; }
+.brand { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1d4ed8; }
+.muted { -fx-text-fill: #64748b; }
+.sidebar { -fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-width: 0 1 0 0; }
+.sidebar .button { -fx-max-width: infinity; -fx-alignment: center-left; }
+.card { -fx-background-color: white; -fx-background-radius: 14; -fx-border-color: #e2e8f0; -fx-border-radius: 14; }
+.button { -fx-background-color: #e8eef8; -fx-text-fill: #22334f; -fx-padding: 10 15; -fx-background-radius: 7; -fx-cursor: hand; }
+.button:hover { -fx-background-color: #d9e4f5; }
+.button.primary { -fx-background-color: #2563eb; -fx-text-fill: white; }
+.button.primary:hover { -fx-background-color: #1d4ed8; }
+.text-field, .text-area, .combo-box, .date-picker, .spinner { -fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-radius: 6; -fx-background-radius: 6; }
+.text-field { -fx-padding: 10; }
+.text-area .content { -fx-background-color: white; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.table-view, .list-view { -fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 7; }
+.table-view .column-header-background, .table-view .column-header { -fx-background-color: #edf2f9; }
+.table-row-cell { -fx-cell-size: 39; }
+.table-row-cell:odd { -fx-background-color: #f8fafc; }
+.table-row-cell:selected { -fx-background-color: #dbeafe; -fx-text-background-color: #17263e; }
+.tab-pane .tab-header-area .tab-header-background { -fx-background-color: #e8eef8; }
+.tab-pane .tab { -fx-background-color: #e8eef8; -fx-padding: 10 16; }
+.tab-pane .tab:selected { -fx-background-color: white; }
+.dialog-pane { -fx-background-color: #f5f7fb; }

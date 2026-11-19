@@ -47,6 +47,7 @@
     </dependencies>
 
     <build>
+        <directory>${project.basedir}/target/delete</directory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -87,3 +88,4 @@
         </plugins>
     </build>
 </project>
+

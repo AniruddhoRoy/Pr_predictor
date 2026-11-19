@@ -1,31 +1,108 @@
 package com.aniruddho_roy.delete.delete;
 
-import com.aniruddho_roy.delete.delete.Auth.TokenStorage;
-import com.aniruddho_roy.delete.delete.additional.CONSTANTS;
-import com.aniruddho_roy.delete.delete.additional.NAVIGATOR;
-import com.aniruddho_roy.delete.delete.additional.THEAME;
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.layout.BorderPane;
+import com.aniruddho_roy.delete.delete.Backend.Api;
+import com.aniruddho_roy.delete.delete.Screen.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import javafx.application.*;
+import javafx.animation.*;
+import javafx.scene.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.geometry.*;
 import javafx.stage.Stage;
+import javafx.util.Duration;
+import java.util.concurrent.Callable;
+import java.util.function.*;
+import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 
 public class Main extends Application {
+    public final Api api = new Api();
+    public JsonNode user;
+    public final BorderPane root = new BorderPane();
+    private final Label status = new Label();
+    private final Label credits = new Label();
+    private Timeline poll;
+    private long generation;
 
-    @Override
-    public void start(Stage stage) {
-        BorderPane root= new BorderPane();
-        NAVIGATOR navigator = new NAVIGATOR(root);
-        navigator.loadDashboardScreen();
-        Scene scene = new Scene(root, CONSTANTS.APPLICATION_WIDTH,CONSTANTS.APPLICATION_HEIGHT );
-        THEAME.apply(scene);
-
-        stage.setTitle("Home");
-        stage.setScene(scene);
-        stage.setResizable(false);
-        stage.show();
+    @Override public void start(Stage stage) {
+        var scene = new Scene(root, 1220, 820);
+        scene.getStylesheets().add(getClass().getResource("/css/light.css").toExternalForm());
+        stage.setTitle("PR Workspace"); stage.setMinWidth(940); stage.setMinHeight(660);
+        stage.setScene(scene); login(); stage.show();
     }
-
-    public static void main(String[] args) {
-        launch(args);
+    public String userId() { return id(user); }
+    public void show(Supplier<Node> view) {
+        if (poll != null) { poll.stop(); poll = null; }
+        generation++; status.setText(""); root.setCenter(view.get());
     }
+    public void poll(Runnable refresh) {
+        if (poll != null) poll.stop();
+        poll = new Timeline(new KeyFrame(Duration.seconds(5), e -> refresh.run()));
+        poll.setCycleCount(Timeline.INDEFINITE); poll.play();
+    }
+    public void call(Node busy, Callable<JsonNode> work, Consumer<JsonNode> done) {
+        long current = generation;
+        if (busy != null) busy.setDisable(true);
+        status.setText("Working…");
+        Thread.startVirtualThread(() -> {
+            try {
+                JsonNode value = work.call();
+                Platform.runLater(() -> {
+                    if (busy != null) busy.setDisable(false);
+                    if (current != generation) return;
+                    status.setText(""); done.accept(value);
+                });
+            } catch (Exception error) {
+                Platform.runLater(() -> {
+                    if (busy != null) busy.setDisable(false);
+                    if (current != generation) return;
+                    if (error instanceof Api.ApiError e && e.status == 401 && api.token != null) login();
+                    status.setText(error.getMessage() == null ? "Could not connect to the server." : error.getMessage());
+                });
+            }
+        });
+    }
+    public void refreshCredits() {
+        call(null, () -> api.get("/user/me/credits"), n -> credits.setText(n.path("usage_limit").asText() + " AI credits"));
+    }
+    public void login() {
+        api.token = null; user = null; root.setLeft(null);
+        root.setBottom(status); BorderPane.setMargin(status, new Insets(12, 24, 12, 24));
+        show(() -> {
+            var server = new TextField(api.baseUrl);
+            var email = new TextField(); email.setPromptText("Email address");
+            var password = new PasswordField(); password.setPromptText("Password");
+            var form = page("Welcome to PR Workspace", "Your projects, tasks, and AI tools in one place.");
+            form.setMaxWidth(480); form.getStyleClass().add("card");
+            var signIn = primary("Sign in", () -> {
+                api.baseUrl = server.getText().strip();
+                call(form, () -> {
+                    var result = api.post("/auth/login", data("email", email.getText().strip(), "password", password.getText()));
+                    api.token = result.path("access_token").asText();
+                    try { return api.get("/auth/me"); } catch (Exception e) { api.token = null; throw e; }
+                }, n -> { user = n; home(); });
+            });
+            signIn.setDefaultButton(true);
+            form.getChildren().addAll(new Label("API server"), server, new Label("Email"), email,
+                    new Label("Password"), password, bar(signIn, button("Create account", this::register)));
+            var wrap = new StackPane(form); wrap.setPadding(new Insets(40)); return wrap;
+        });
+    }
+    private void register() {
+        var f = new Form("Create your account");
+        f.text("full_name", "Full name", "", true); f.text("email", "Email", "", true);
+        f.password("password", "Password (at least 8 characters)", false);
+        f.show().ifPresent(data -> call(root.getCenter(), () -> api.post("/auth/register", data),
+                n -> info("Account created", "You can now sign in.")));
+    }
+    public void home() {
+        var sidebar = new VBox(12, label("PR Workspace", "brand"), label(text(user, "full_name"), "muted"), credits);
+        sidebar.setPadding(new Insets(24, 18, 24, 18)); sidebar.setPrefWidth(220); sidebar.getStyleClass().add("sidebar");
+        sidebar.getChildren().add(button("Account", () -> show(() -> new AccountPage(this))));
+        sidebar.getChildren().add(button("Sign out", this::login));
+        root.setLeft(sidebar); show(() -> new AccountPage(this)); refreshCredits();
+    }
+    @Override public void stop() { if (poll != null) poll.stop(); api.token = null; }
+    public static void main(String[] args) { launch(args); }
 }
