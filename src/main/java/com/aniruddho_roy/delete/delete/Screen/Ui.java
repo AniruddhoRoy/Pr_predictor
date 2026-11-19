@@ -1,6 +1,12 @@
 package com.aniruddho_roy.delete.delete.Screen;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.aniruddho_roy.delete.delete.Main;
+import com.aniruddho_roy.delete.delete.additional.Theme;
+import javafx.beans.binding.Bindings;
+import javafx.geometry.Pos;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -18,7 +24,7 @@ public class Ui {
     public static javafx.stage.Window owner;
     public static void decorate(Dialog<?> dialog) {
         if (owner != null) dialog.initOwner(owner);
-        dialog.getDialogPane().getStylesheets().add(Ui.class.getResource(LIGHT_STYLESHEET).toExternalForm());
+        dialog.getDialogPane().getStylesheets().add(Theme.STYLESHEET);
     }
     public static Label label(String text, String style) {
         var label = new Label(text); label.setWrapText(true); label.getStyleClass().add(style); return label;
@@ -39,13 +45,13 @@ public class Ui {
     }
     public static TableView<JsonNode> table(String... columns) {
         var table = new TableView<JsonNode>();
-        table.setPlaceholder(label("Nothing here yet.", "muted"));
+        table.setPlaceholder(label("No items to show yet.", "muted"));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.setPrefHeight(300);
         for (int i = 0; i < columns.length; i += 2) {
             String key = columns[i + 1];
             var column = new TableColumn<JsonNode, String>(columns[i]);
-            column.setCellValueFactory(row -> new SimpleStringProperty(text(row.getValue(), key)));
+            column.setCellValueFactory(row -> new SimpleStringProperty(display(row.getValue(), key)));
             column.setMinWidth(95); table.getColumns().add(column);
         }
         return table;
@@ -86,13 +92,76 @@ public class Ui {
             public String toString(JsonNode n) {
                 if (n == null) return "None";
                 String value = text(n, label);
-                if (label.equals("model")) value += n.path("is_shared").asBoolean() ? " · 3 credits" : " · your model";
+                if (label.equals("model")) value += n.path("is_shared").asBoolean() ? " · " + SHARED_MODEL_CREDIT_COST + " credits" : " · 0 credits";
                 return value;
             }
             public JsonNode fromString(String s) { return null; }
         });
         combo.getSelectionModel().selectFirst(); return combo;
     }
+
+    public static VBox card(Node... content) {
+        var box = new VBox(12, content); box.setPadding(new Insets(20)); box.getStyleClass().add("card"); return box;
+    }
+    public static Label avatar(String name) {
+        var result = label(name == null || name.isBlank() ? "?" : name.strip().substring(0, 1).toUpperCase(), "avatar");
+        result.setMinSize(40, 40); result.setMaxSize(40, 40); return result;
+    }
+    public static String when(String value) {
+        if (value == null || value.isBlank()) return "";
+        try {
+            var time = LocalDateTime.parse(value).atZone(ZoneOffset.UTC).withZoneSameInstant(ZoneId.systemDefault());
+            return time.format(DateTimeFormatter.ofPattern("MMM d · h:mm a"));
+        } catch (java.time.format.DateTimeParseException ignored) { return value; }
+    }
+    private static String display(JsonNode row, String key) {
+        var value = row.path(key);
+        if (value.isBoolean()) return key.equals("is_active") ? (value.asBoolean() ? "Active" : "Inactive") : (value.asBoolean() ? "Yes" : "No");
+        if (value.isArray()) {
+            var parts = new ArrayList<String>(); value.forEach(item -> parts.add(item.asText())); return String.join(" · ", parts);
+        }
+        return key.endsWith("_at") ? when(text(row, key)) : text(row, key);
+    }
+    public static void warning(String title, String text) {
+        var alert = new Alert(Alert.AlertType.WARNING, text, ButtonType.OK);
+        decorate(alert); alert.setTitle(title); alert.setHeaderText(title); alert.showAndWait();
+    }
+    public static ListView<JsonNode> messageList(Main app, String bodyKey) {
+        var list = new ListView<JsonNode>();
+        list.getStyleClass().add("message-list"); list.setPrefHeight(350);
+        list.setPlaceholder(label("No messages yet. Start the conversation below.", "muted"));
+        list.setCellFactory(view -> new ListCell<>() {
+            @Override protected void updateItem(JsonNode message, boolean empty) {
+                super.updateItem(message, empty); setText(null);
+                if (empty || message == null) { setGraphic(null); return; }
+                boolean mine = text(message, "sender_id").equals(app.userId());
+                var body = label(text(message, bodyKey), "message-body"); body.setMinWidth(0);
+                var meta = label(when(text(message, "created_at")) + (text(message, "edited_at").isBlank() ? "" : " · edited"), "message-time");
+                var bubble = new VBox(5, label(mine ? "You" : text(message, "sender_name"), "message-sender"), body, meta);
+                bubble.getStyleClass().add("message-bubble");
+                if (mine) bubble.getStyleClass().add("mine");
+                bubble.setMinWidth(0);
+                bubble.maxWidthProperty().bind(Bindings.max(100, Bindings.min(MESSAGE_BUBBLE_MAX_WIDTH, list.widthProperty().subtract(65))));
+                var row = new HBox(bubble); row.setAlignment(mine ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+                setGraphic(row);
+            }
+        });
+        return list;
+    }
+    public static boolean rows(ListView<JsonNode> list, JsonNode values) {
+        var items = new ArrayList<JsonNode>(); if (values.isArray()) values.forEach(items::add);
+        if (items.equals(list.getItems())) return false;
+        String selected = id(list.getSelectionModel().getSelectedItem());
+        list.getItems().setAll(items);
+        items.stream().filter(item -> id(item).equals(selected)).findFirst().ifPresent(list.getSelectionModel()::select);
+        return true;
+    }
+    public static JsonNode selected(ListView<JsonNode> list) {
+        var item = list.getSelectionModel().getSelectedItem();
+        if (item == null) info("Select a message", "Choose a message first.");
+        return item;
+    }
+
     public static class Form {
         final Dialog<ObjectNode> dialog = new Dialog<>();
         final VBox box = new VBox(10);
@@ -159,6 +228,7 @@ public class Ui {
             }
             box.getChildren().add(input); values.put(key, value);
         }
+        public void note(String text) { box.getChildren().add(Ui.label(text, "muted")); }
         public Optional<ObjectNode> show() { return dialog.showAndWait(); }
     }
 }

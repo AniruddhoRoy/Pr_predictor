@@ -11,13 +11,13 @@ import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 public class SupportPage extends VBox {
     final Main app;
     final TableView<JsonNode> tickets = table("Subject", "subject", "Status", "status", "Updated", "updated_at");
-    final TableView<JsonNode> messages = table("From", "sender_name", "Message", "message", "Sent", "created_at");
+    final ListView<JsonNode> messages;
     final TextArea draft = new TextArea();
     int ticketOffset, messageOffset;
     public SupportPage(Main app) {
-        this.app = app;
+        this.app = app; messages = messageList(app, "message");
         draft.setPromptText("Reply to support"); draft.setPrefRowCount(2); draft.setWrapText(true);
-        tickets.setPrefHeight(180); messages.setPrefHeight(220);
+        tickets.setPrefHeight(180); messages.setPrefHeight(250);
         tickets.getSelectionModel().selectedItemProperty().addListener((o, old, item) -> { messageOffset = 0; refreshMessages(); });
         getChildren().add(page("Support", "Open a ticket and follow replies. Messages refresh every 5 seconds.",
                 bar(primary("New ticket", () -> {
@@ -62,6 +62,6 @@ public class SupportPage extends VBox {
                         .setAll((com.fasterxml.jackson.databind.node.ObjectNode) n.path("ticket"));
                 tickets.refresh(); rows(messages, n.path("messages"));
             }
-        });
+        }, true);
     }
 }

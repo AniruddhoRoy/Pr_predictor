@@ -19,16 +19,22 @@ public class ProjectPage extends VBox {
                 app.call(this, () -> app.api.delete("/projects/" + id(project)), n -> app.show(() -> new ProjectsPage(app)));
         }));
         var tabs = new TabPane();
-        tabs.getTabs().addAll(tab("Tasks", () -> new TasksPage(app, project)),
-                tab("Members", () -> new MembersPage(app, project)),
-                tab("Repositories", () -> new RepositoriesPage(app, project)),
-                tab("Database & SQL", () -> new QueriesPage(app, project)));
+        tabs.getTabs().addAll(tab(app, "Tasks", () -> new TasksPage(app, project)),
+                tab(app, "Members", () -> new MembersPage(app, project)),
+                tab(app, "Repositories", () -> new RepositoriesPage(app, project)),
+                tab(app, "Database & SQL", () -> new QueriesPage(app, project)),
+                tab(app, "Messages", () -> new ProjectMessagesPage(app, project)));
         getChildren().add(page(text(project, "name"), text(project, "description")
                 + (owner ? "\nYou are the project manager." : "\nYou are a project member."), controls, tabs));
     }
-    static Tab tab(String name, Supplier<Node> content) {
+    static Tab tab(Main app, String name, Supplier<Node> content) {
         var tab = new Tab(name); tab.setClosable(false);
-        tab.setOnSelectionChanged(e -> { if (tab.isSelected() && tab.getContent() == null) tab.setContent(content.get()); });
+        tab.setOnSelectionChanged(e -> {
+            if (!tab.isSelected()) return;
+            app.stopPolling();
+            if (tab.getContent() == null) tab.setContent(content.get());
+            if (tab.getContent() instanceof ProjectMessagesPage messages) messages.startPolling();
+        });
         return tab;
     }
 }

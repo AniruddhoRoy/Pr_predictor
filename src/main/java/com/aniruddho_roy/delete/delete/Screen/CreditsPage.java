@@ -3,6 +3,7 @@ package com.aniruddho_roy.delete.delete.Screen;
 import com.aniruddho_roy.delete.delete.Main;
 import javafx.scene.layout.*;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 
 public class CreditsPage extends VBox {
@@ -18,7 +19,7 @@ public class CreditsPage extends VBox {
             app.call(purchases, () -> app.api.get("/plan/purchases"), n -> rows(purchases, n));
             app.refreshCredits();
         };
-        getChildren().add(page("AI credits", "Shared models use 3 credits per request. Personal models use no app credits.",
+        getChildren().add(page("AI credits", "System models use " + SHARED_MODEL_CREDIT_COST + " credits per PR analysis or SQL generation. Personal models use 0 app credits.",
                 label("Plans", "heading"),
                 label("Purchases currently add credits immediately; no payment provider is connected.", "muted"),
                 plans, bar(primary("Purchase selected plan", () -> {

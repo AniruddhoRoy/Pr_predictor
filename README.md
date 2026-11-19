@@ -25,9 +25,14 @@ Project settings live in
 `src/main/java/com/aniruddho_roy/delete/delete/additional/Constants.java`:
 the application name, API server URL, fixed 1220 × 820 window size, light
 stylesheet, sidebar/login widths, database defaults, polling interval, page size,
-and timeouts.
+AI credit cost, and timeouts.
 Edit that file and rebuild to change these settings. The main window cannot
 be resized.
+
+All custom colors are in the `COLORS` palette in `Constants.java`. Change a
+palette value, rebuild, and restart the client. `Theme.java` combines that
+palette with the layout rules in `css/light.css`; dialogs and popups use the
+same palette. The app always uses the light theme.
 
 Tokens stay in memory and are cleared on sign-out; passwords and database/model
 secrets are not saved by the client.
@@ -36,20 +41,20 @@ secrets are not saved by the client.
 
 | Screen | Features |
 | --- | --- |
-| Account | Register, sign in/out, edit profile, change password, read current credits |
+| Account | Profile, credits, total projects, owned models, saved queries, SQL runs, and recorded PR-analysis totals |
 | Projects | Create/edit/delete projects, join by code, open the project workspace |
 | Private tasks | Create, read, update, delete, filter, and page through your own tasks |
 | Project tasks | Every member can read; only the project manager can create, assign, edit, and delete |
 | Members | View members; managers search/add/remove members and create/edit/copy joining codes |
 | Repositories | Managers manage repository links; members page through PR labels/status and request AI analysis |
 | Database & SQL | Manage connection settings, inspect schema, generate SQL, review/execute it, save queries, and inspect run results |
-| AI models | Add/edit/delete your models, browse active shared models, send a message to a selected model |
+| AI models | Manage your model settings and browse a minimal system-model list; models are used only for PR analysis or SQL |
 | Credits & plans | Read balance, purchase a plan, view purchase history, redeem a code |
 | People | Search users by name/email and start a direct conversation |
-| Messages | Direct/project messages, edit/delete your own messages, read older pages |
+| Messages | One-to-one chats with message bubbles, edit/delete your own messages, and read older pages |
 | Support | Open tickets, send replies, read support messages and current ticket status |
 
-Project tools are inside the project workspace. The project owner is the manager;
+Project tools and the project Messages tab are inside the project workspace. The project owner is the manager;
 administrator status does not provide project management rights. Database
 connections and saved queries can be edited by their creator or the manager.
 Managers can see all project query runs; other members see their own.
@@ -64,7 +69,17 @@ Messages and support replies refresh every five seconds while their screen is
 open. Polling stops when navigating away or signing out. Network requests run
 off the UI thread. Errors from the backend are shown in the status area.
 
-Shared admin models cost 3 app credits per use. Personal models consume no app
+The account summary counts your own activity across projects. PR analysis
+totals track successful analyses since activity tracking was enabled; earlier
+unrecorded analyses are not included. The backend requires the one-time
+`migrate_account_stats.sql` migration when updating an existing database.
+
+The AI model screen shows detailed settings only for models you own. System
+models show their name, availability, and credit cost; API keys stay write-only.
+
+System models cost 3 app credits for each PR analysis or SQL generation. The
+model picker checks the available balance and shows an explicit warning when
+it is insufficient. A server-side HTTP 402 also opens a warning dialog. Personal models consume no app
 credits; any provider charges are separate. Generating SQL never executes it:
 review the SQL and choose Execute. Use Run saved query to record usage against
 a saved query. Deleting a saved query also deletes its run history.
@@ -73,8 +88,8 @@ Only open pull requests are fetched, one page at a time. Use Older and Newer;
 Refresh returns to the newest page. Each page contains up to 50 requests.
 
 Plan purchases currently record a paid purchase and add credits immediately;
-the backend has no payment-provider integration. PR analysis is returned for
-the current request and is not stored as review history.
+the backend has no payment-provider integration. PR analysis text is returned for
+the current request; the account summary tracks successful analysis counts.
 
 ## Administration
 

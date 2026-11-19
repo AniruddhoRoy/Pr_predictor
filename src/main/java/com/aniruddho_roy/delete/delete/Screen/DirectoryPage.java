@@ -22,7 +22,7 @@ public class DirectoryPage extends VBox {
                 bar(primary("Message selected user", () -> {
                     var person = selected(people); if (person == null) return;
                     if (id(person).equals(app.userId())) { info("Choose a teammate", "Select someone other than yourself."); return; }
-                    app.show(() -> new MessagesPage(app, person));
+                    app.navigate("Messages", () -> new MessagesPage(app, person));
                 }), previous, next)));
         load.run();
     }

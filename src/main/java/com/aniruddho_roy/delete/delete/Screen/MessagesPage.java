@@ -2,71 +2,58 @@ package com.aniruddho_roy.delete.delete.Screen;
 
 import com.aniruddho_roy.delete.delete.Main;
 import com.fasterxml.jackson.databind.JsonNode;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
-import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 
 public class MessagesPage extends VBox {
     final Main app;
-    final TableView<JsonNode> messages = table("From", "sender_name", "Message", "body", "Sent", "created_at", "Edited", "edited_at");
-    final ComboBox<JsonNode> chats = choices(null, "label", false);
-    final TextArea draft = new TextArea();
-    int offset;
+    final ListView<JsonNode> chats = new ListView<>();
+    final MessageThread thread;
+    final ListView<JsonNode> messages;
+    final TextArea draft;
+
     public MessagesPage(Main app, JsonNode person) {
-        this.app = app;
-        draft.setPromptText("Write a message"); draft.setWrapText(true); draft.setPrefRowCount(3);
-        chats.setPromptText("Choose a conversation");
-        chats.valueProperty().addListener((o, old, value) -> { offset = 0; refresh(); });
-        getChildren().add(page("Messages", "Direct and project conversations refresh every 5 seconds.",
-                bar(chats, button("Refresh chats", () -> loadChats(null))), messages, draft,
-                bar(primary("Send", () -> {
-                    String path = path(); if (path == null || draft.getText().isBlank()) return;
-                    String body = draft.getText();
-                    app.call(draft, () -> app.api.post(path, data("body", body)), n -> {
-                        draft.clear(); offset = 0; refresh();
-                    });
-                }), button("Read selected", () -> {
-                    var m = selected(messages); if (m != null) detail(text(m, "sender_name"), text(m, "body"));
-                }), button("Edit my message", () -> {
-                    var m = mine(); if (m == null) return;
-                    var f = new Form("Edit message"); f.area("body", "Message", text(m, "body"), true);
-                    f.show().ifPresent(d -> app.call(messages, () -> app.api.put("/conversation/messages/" + id(m), d), n -> refresh()));
-                }), button("Delete my message", () -> {
-                    var m = mine(); if (m != null && confirm("Delete this message?"))
-                        app.call(messages, () -> app.api.delete("/conversation/messages/" + id(m)), n -> refresh());
-                }), button("Older", () -> { if (messages.getItems().size() == PAGE_SIZE) { offset += PAGE_SIZE; refresh(); } }),
-                button("Newer", () -> { offset = Math.max(0, offset - PAGE_SIZE); refresh(); }))));
-        loadChats(person); app.poll(this::refresh);
+        this.app = app; thread = new MessageThread(app); messages = thread.messages; draft = thread.draft;
+        chats.getStyleClass().add("chat-list"); chats.setPrefHeight(445);
+        chats.setPlaceholder(label("Start a chat from People.", "muted"));
+        chats.setCellFactory(list -> new ListCell<>() {
+            @Override protected void updateItem(JsonNode chat, boolean empty) {
+                super.updateItem(chat, empty); setText(null);
+                if (empty || chat == null) { setGraphic(null); return; }
+                var names = new VBox(4, label(text(chat, "full_name"), "chat-name"),
+                        label(text(chat, "last_message_at").isBlank() ? "Start a conversation" : when(text(chat, "last_message_at")), "caption"));
+                names.setPrefWidth(140); names.setMaxWidth(140);
+                var row = new HBox(9, avatar(text(chat, "full_name")), names); row.setAlignment(Pos.CENTER_LEFT); setGraphic(row);
+            }
+        });
+        chats.getSelectionModel().selectedItemProperty().addListener((o, old, chat) -> {
+            if (chat != null) thread.open(chatPath(chat), text(chat, "full_name"), "One-to-one conversation · updates every 5 seconds");
+        });
+        thread.onSent = () -> loadChats(null);
+        var contacts = card(label("Conversations", "heading"),
+                bar(button("New chat", () -> app.navigate("People", () -> new DirectoryPage(app))), button("Refresh", () -> loadChats(null))), chats);
+        contacts.setPrefWidth(240); contacts.setMinWidth(240); contacts.setMaxWidth(240);
+        contacts.setPadding(new javafx.geometry.Insets(12));
+        var split = new HBox(14, contacts, thread); HBox.setHgrow(thread, Priority.ALWAYS); thread.setMinWidth(0);
+        getChildren().add(page("Messages", "Private conversations with your teammates. Project discussions live inside each project.", split));
+        loadChats(person); app.poll(() -> { loadChats(null); thread.refresh(); });
     }
+    static String chatPath(JsonNode person) { return "/conversation/users/" + id(person) + "/messages"; }
+    String path() { return thread.path; }
     void loadChats(JsonNode person) {
-        String previous = path();
-        app.call(chats, () -> app.api.get("/conversation"), n -> {
-            chats.getItems().clear();
-            n.path("users").forEach(u -> chats.getItems().add(data("label", text(u, "full_name"), "path", "/conversation/users/" + id(u) + "/messages")));
-            n.path("projects").forEach(p -> chats.getItems().add(data("label", "# " + text(p, "name"), "path", "/conversation/projects/" + id(p) + "/messages")));
-            String wanted = person == null ? previous : "/conversation/users/" + id(person) + "/messages";
-            if (person != null && chats.getItems().stream().noneMatch(c -> text(c, "path").equals(wanted)))
-                chats.getItems().add(data("label", text(person, "full_name"), "path", wanted));
-            var target = chats.getItems().stream().filter(c -> text(c, "path").equals(wanted)).findFirst();
-            if (target.isPresent()) chats.setValue(target.get()); else chats.getSelectionModel().selectFirst();
-        });
-    }
-    String path() { return chats.getValue() == null ? null : text(chats.getValue(), "path"); }
-    JsonNode mine() {
-        var m = selected(messages);
-        if (m != null && !text(m, "sender_id").equals(app.userId())) {
-            info("Your messages only", "You can edit or delete only messages you sent."); return null;
-        }
-        return m;
-    }
-    void refresh() {
-        String current = path(); int page = offset;
-        if (current == null) { messages.getItems().clear(); return; }
-        if (messages.isDisabled()) return;
-        app.call(messages, () -> app.api.get(current + "?limit=" + PAGE_SIZE + "&offset=" + page), n -> {
-            if (current.equals(path()) && page == offset) rows(messages, n);
-        });
+        if (chats.isDisabled()) return;
+        app.call(chats, () -> app.api.get("/conversation"), result -> {
+            var values = JSON.createArrayNode(); result.path("users").forEach(values::add);
+            var keep = person == null ? chats.getSelectionModel().getSelectedItem() : person;
+            String wanted = keep == null ? "" : id(keep);
+            if (keep != null && values.findValuesAsText("id").stream().noneMatch(wanted::equals)) values.add(keep);
+            rows(chats, values);
+            var selected = chats.getItems().stream().filter(chat -> id(chat).equals(wanted)).findFirst();
+            if (selected.isPresent()) chats.getSelectionModel().select(selected.get());
+            else if (chats.getSelectionModel().getSelectedItem() == null) chats.getSelectionModel().selectFirst();
+        }, true);
     }
 }
