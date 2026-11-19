@@ -21,7 +21,8 @@ public class ProjectPage extends VBox {
         var tabs = new TabPane();
         tabs.getTabs().addAll(tab("Tasks", () -> new TasksPage(app, project)),
                 tab("Members", () -> new MembersPage(app, project)),
-                tab("Repositories", () -> new RepositoriesPage(app, project)));
+                tab("Repositories", () -> new RepositoriesPage(app, project)),
+                tab("Database & SQL", () -> new QueriesPage(app, project)));
         getChildren().add(page(text(project, "name"), text(project, "description")
                 + (owner ? "\nYou are the project manager." : "\nYou are a project member."), controls, tabs));
     }
