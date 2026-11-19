@@ -58,8 +58,20 @@ Keep application.exe, app, and runtime together when moving or sharing the app.
     [IO.File]::WriteAllText((Join-Path $appFolder 'README.txt'), $instructions, [Text.UTF8Encoding]::new($false))
     $zip = Join-Path $buildRoot 'PR-Workspace-Windows-x64.zip'
     Compress-Archive -LiteralPath $appFolder -DestinationPath $zip -Force
-    Write-Output "Portable executable: $(Join-Path $appFolder 'application.exe')"
-    Write-Output "Shareable ZIP: $zip"
+    $framework = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
+    $compiler = Join-Path $framework 'csc.exe'
+    if (-not (Test-Path -LiteralPath $compiler)) { throw 'The Windows .NET Framework C# compiler is required to build the single executable.' }
+    $singleExe = Join-Path $buildRoot 'application.exe'
+    & $compiler @(
+        '/nologo', '/target:winexe', '/platform:x64', '/optimize+',
+        "/out:$singleExe", "/resource:$zip,workspace.zip",
+        "/reference:$(Join-Path $framework 'System.IO.Compression.dll')",
+        "/reference:$(Join-Path $framework 'System.IO.Compression.FileSystem.dll')",
+        "/reference:$(Join-Path $framework 'System.Windows.Forms.dll')",
+        (Join-Path $PSScriptRoot 'packaging/SingleFileLauncher.cs')
+    )
+    if ($LASTEXITCODE -ne 0) { throw 'Could not build the single-file launcher.' }
+    Write-Output "Single distributable executable: $singleExe"
 } finally {
     Pop-Location
     $env:JAVA_HOME = $previousJavaHome

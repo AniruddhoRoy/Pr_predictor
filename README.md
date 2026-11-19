@@ -4,27 +4,34 @@ A simple JavaFX desktop client for the backend's `delete` branch.
 The interface uses a light theme only. Administrator management lives in the
 backend's web pages.
 
-## Portable Windows application
+## Single-file Windows application
 
-Download or copy `target/delete/PR-Workspace-Windows-x64.zip`, extract the entire
-archive, then open `application/application.exe`. Java is included; no installer,
-JDK, or Maven is needed to run it. Keep the included `app` and `runtime` folders
-beside the executable when moving or sharing it.
+Distribute only `target/delete/application.exe`. Double-click it to start
+PR Workspace. The app and Java runtime are embedded inside this one file;
+no ZIP extraction, Java installation, or accompanying folders are required.
 
-The portable app connects to `https://project-backend-vopy.onrender.com`.
+On first launch it automatically extracts its bundled runtime to
+`%LOCALAPPDATA%\PRWorkspace\portable\<package-hash>`. Later launches reuse
+that cache. Each changed package gets its own cache, and an interrupted
+extraction is retried. No login details are stored there by the client.
+The small launcher uses the Windows .NET Framework; the client uses its
+bundled Java runtime.
+
+The app connects to `https://project-backend-vopy.onrender.com`.
 Sign in or create an account; an internet connection is required.
 
-To rebuild the portable package on Windows with JDK 22:
+To rebuild on Windows with JDK 22:
 
 ```powershell
 .\build-portable.ps1
 ```
 
 You can pass `-JdkPath 'C:\Program Files\Java\jdk-22'` if needed.
-The script builds a Java runtime with JavaFX and HTTPS providers, creates
-`target/delete/portable/application/application.exe`, and writes the ZIP.
-Generated packages stay under the ignored `target` folder.
-For the packaging format, see [Oracle's jpackage overview](https://docs.oracle.com/en/java/javase/22/jpackage/packaging-overview.html).
+The script creates the JavaFX runtime and embeds it in `application.exe`
+using the Windows .NET Framework C# compiler.
+The folder and ZIP under `target/delete` are intermediate build outputs;
+the single `target/delete/application.exe` is the file to share.
+Generated packages remain ignored by Git.
 
 ## Run from source
 
