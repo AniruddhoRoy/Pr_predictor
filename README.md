@@ -69,7 +69,7 @@ credits; any provider charges are separate. Generating SQL never executes it:
 review the SQL and choose Execute. Use Run saved query to record usage against
 a saved query. Deleting a saved query also deletes its run history.
 
-Pull requests load one page at a time. Use Older and Newer to browse history;
+Only open pull requests are fetched, one page at a time. Use Older and Newer;
 Refresh returns to the newest page. Each page contains up to 50 requests.
 
 Plan purchases currently record a paid purchase and add credits immediately;

@@ -21,7 +21,7 @@ public class PullRequestsPage extends VBox {
         this.app = app;
         path = "/projects/" + id(project) + "/repositories/" + id(repo) + "/pull-requests";
         newer.setDisable(true); older.setDisable(true);
-        getChildren().add(page(text(repo, "name") + " · Pull requests", "Open, closed, and merged requests, newest first.",
+        getChildren().add(page(text(repo, "name") + " · Pull requests", "Open pull requests, newest first.",
                 bar(button("Back to project", () -> app.show(() -> new ProjectPage(app, project))), button("Refresh", () -> load(1)),
                 button("Open on GitHub", () -> {
                     var pull = selected(pulls);
