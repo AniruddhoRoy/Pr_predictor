@@ -95,9 +95,11 @@ public class QueriesPage extends VBox {
     }
     void connectionForm(JsonNode c) {
         var f = new Form(c == null ? "Add MySQL connection" : "Edit MySQL connection");
+        f.box.getChildren().add(label("Bundled MySQL: " + DEFAULT_DATABASE_HOST + ":" + DEFAULT_DATABASE_PORT
+                + ".\nFor a database on your computer, use host.docker.internal and its published port.", "muted"));
         f.text("name", "Connection name", text(c, "name"), true);
-        f.text("host", "Host", c == null ? "127.0.0.1" : text(c, "host"), true);
-        f.number("port", "Port", c == null ? 3306 : c.path("port").asInt(), 1, 65535);
+        f.text("host", "Host", c == null ? DEFAULT_DATABASE_HOST : text(c, "host"), true);
+        f.number("port", "Port", c == null ? DEFAULT_DATABASE_PORT : c.path("port").asInt(), 1, 65535);
         f.text("database_name", "Database name", text(c, "database_name"), true);
         f.text("user_name", "Database user", text(c, "user_name"), true);
         f.password("password", c == null ? "Database password" : "New password (blank keeps current)", c != null);

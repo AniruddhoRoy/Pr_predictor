@@ -16,7 +16,7 @@ The launcher finds the installed JDK when `JAVA_HOME` is unset and starts the
 included Maven wrapper. It does not change your system environment. You can
 also run `.\mvnw.cmd javafx:run` when `JAVA_HOME` is already configured.
 
-Start the backend from its folder with `.\.venv\Scripts\python.exe run.py`,
+Start the backend from its folder with `docker compose up -d --build --wait`,
 then sign in or create an account. The client connects directly to
 `http://127.0.0.1:8001`; there is no API-address field on the login screen.
 If the backend is stopped, the client shows a clear connection message.
@@ -24,7 +24,8 @@ If the backend is stopped, the client shows a clear connection message.
 Project settings live in
 `src/main/java/com/aniruddho_roy/delete/delete/additional/Constants.java`:
 the application name, API server URL, fixed 1220 × 820 window size, light
-stylesheet, sidebar/login widths, polling interval, page size, and timeouts.
+stylesheet, sidebar/login widths, database defaults, polling interval, page size,
+and timeouts.
 Edit that file and rebuild to change these settings. The main window cannot
 be resized.
 
@@ -52,6 +53,12 @@ Project tools are inside the project workspace. The project owner is the manager
 administrator status does not provide project management rights. Database
 connections and saved queries can be edited by their creator or the manager.
 Managers can see all project query runs; other members see their own.
+
+Database connections are opened by the backend. For the bundled MySQL service,
+use host `mysql` and port `3306` (the form defaults). For a database on your
+computer, use `host.docker.internal` and its published port, such as `3308`.
+Inside Docker, `127.0.0.1` refers to the backend container. Workbench runs on
+your computer and still uses `127.0.0.1:3308` for the bundled database.
 
 Messages and support replies refresh every five seconds while their screen is
 open. Polling stops when navigating away or signing out. Network requests run
