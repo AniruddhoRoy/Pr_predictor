@@ -100,6 +100,8 @@ public class Main extends Application {
     public void home() {
         var sidebar = new VBox(12, label("PR Workspace", "brand"), label(text(user, "full_name"), "muted"), credits);
         sidebar.setPadding(new Insets(24, 18, 24, 18)); sidebar.setPrefWidth(220); sidebar.getStyleClass().add("sidebar");
+        sidebar.getChildren().add(button("Projects", () -> show(() -> new ProjectsPage(this))));
+        sidebar.getChildren().add(button("Private tasks", () -> show(() -> new TasksPage(this, null))));
         sidebar.getChildren().add(button("AI models", () -> show(() -> new ModelsPage(this))));
         sidebar.getChildren().add(button("Credits & plans", () -> show(() -> new CreditsPage(this))));
         sidebar.getChildren().add(button("People", () -> show(() -> new DirectoryPage(this))));
