@@ -12,7 +12,10 @@ public final class Constants {
     public static final int APPLICATION_WIDTH = 1220;
     public static final int APPLICATION_HEIGHT = 820;
     public static final int SIDEBAR_WIDTH = 224;
-    public static final int LOGIN_FORM_WIDTH = 480;
+    public static final int LOGIN_FORM_WIDTH = 400;
+    public static final int AUTH_CARD_WIDTH = 1080;
+    public static final int AUTH_CARD_HEIGHT = 680;
+    public static final int AUTH_STORY_WIDTH = 440;
     public static final int MESSAGE_BUBBLE_MAX_WIDTH = 430;
     public static final String LIGHT_STYLESHEET = "/css/light.css";
 
@@ -41,6 +44,8 @@ public final class Constants {
             entry("warning-soft", "#FFF5DD"),
             entry("error", "#B42332"),
             entry("error-soft", "#FFF0F1"),
+            entry("auth-wash", "#F4F6FF"),
+            entry("auth-shadow", "rgba(30, 41, 70, 0.10)"),
             entry("transparent", "transparent")
     );
 

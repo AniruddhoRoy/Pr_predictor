@@ -4,6 +4,11 @@ A simple JavaFX desktop client for the backend's `delete` branch.
 The interface uses a light theme only. Administrator management lives in the
 backend's web pages.
 
+Login and account creation use matching full-screen forms with a branded side
+panel. Passwords can be shown or hidden. Registration checks the password
+confirmation and returns to sign-in with the email filled in; validation and
+server errors appear beside the form.
+
 ## Single-file Windows application
 
 Distribute only `target/delete/application.exe`. Double-click it to start

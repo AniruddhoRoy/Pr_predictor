@@ -99,7 +99,7 @@ class ClientIntegrationTest {
         var profile = owner.get("/auth/me");
         fx(() -> { app.login(); return null; });
         assertFalse(fx(() -> nodes(app.root).stream().anyMatch(n -> n instanceof Label label && label.getText().equals("API server"))));
-        assertEquals(2L, fx(() -> nodes(app.root.getCenter()).stream().filter(n -> n instanceof TextField).count()));
+        assertEquals(2L, fx(() -> nodes(app.root.getCenter()).stream().filter(n -> n instanceof TextField && n.isVisible() && n.isManaged()).count()));
         fx(() -> { app.api.token = env("OWNER_TOKEN"); app.user = profile; app.home(); return null; });
     }
     @Test @Order(0) void offlineServerHasAnActionableError() throws Exception {

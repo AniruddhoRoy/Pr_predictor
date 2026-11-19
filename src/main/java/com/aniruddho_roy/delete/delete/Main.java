@@ -71,7 +71,13 @@ public class Main extends Application {
     public void call(Node busy, Callable<JsonNode> work, Consumer<JsonNode> done) {
         call(busy, work, done, false);
     }
+    public void call(Node busy, Callable<JsonNode> work, Consumer<JsonNode> done, Consumer<Exception> failed) {
+        call(busy, work, done, true, failed);
+    }
     public void call(Node busy, Callable<JsonNode> work, Consumer<JsonNode> done, boolean quiet) {
+        call(busy, work, done, quiet, null);
+    }
+    private void call(Node busy, Callable<JsonNode> work, Consumer<JsonNode> done, boolean quiet, Consumer<Exception> failed) {
         long current = generation;
         Object request = new Object();
         if (busy != null) { busy.getProperties().put("request", request); busy.setDisable(true); }
@@ -89,6 +95,7 @@ public class Main extends Application {
             } catch (Exception error) {
                 Platform.runLater(() -> {
                     if (!finish(busy, request, current)) return;
+                    if (failed != null) { failed.accept(error); return; }
                     if (error instanceof Api.ApiError e && e.status == 401 && api.token != null) login();
                     statusRequest = null;
                     if (!status.getStyleClass().contains("error")) status.getStyleClass().add("error");
@@ -122,31 +129,8 @@ public class Main extends Application {
     }
     public void login() {
         api.token = null; user = null; root.setLeft(null); creditBalance.set(-1);
-        show(() -> {
-            var email = new TextField(); email.setPromptText("you@example.com");
-            var password = new PasswordField(); password.setPromptText("Your password");
-            var form = page("Welcome to " + APPLICATION_NAME, "One place for your projects, conversations, and AI tools.");
-            form.setMaxWidth(LOGIN_FORM_WIDTH); form.setMaxHeight(Region.USE_PREF_SIZE); form.getStyleClass().add("card");
-            var signIn = primary("Sign in", () -> {
-                var credentials = data("email", email.getText().strip(), "password", password.getText());
-                call(form, () -> {
-                    var result = api.post("/auth/login", credentials);
-                    api.token = result.path("access_token").asText();
-                    try { return api.get("/auth/me"); } catch (Exception e) { api.token = null; throw e; }
-                }, n -> { user = n; home(); });
-            });
-            signIn.setDefaultButton(true);
-            form.getChildren().addAll(new Label("Email"), email, new Label("Password"), password,
-                    bar(signIn, button("Create account", this::register)));
-            var wrap = new StackPane(form); wrap.setPadding(new Insets(40)); return wrap;
-        });
-    }
-    private void register() {
-        var f = new Form("Create your account");
-        f.text("full_name", "Full name", "", true); f.text("email", "Email", "", true);
-        f.password("password", "Password (at least 8 characters)", false);
-        f.show().ifPresent(data -> call(root.getCenter(), () -> api.post("/auth/register", data),
-                n -> info("Account created", "You can now sign in.")));
+        show(() -> new AuthPage(this));
+        ((ScrollPane) root.getCenter()).setFitToHeight(true);
     }
     private Button nav(String name, Supplier<Node> view) {
         var button = button(name, () -> navigate(name, view));
