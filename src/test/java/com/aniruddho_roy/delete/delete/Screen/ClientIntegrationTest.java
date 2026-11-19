@@ -165,6 +165,41 @@ class ClientIntegrationTest {
                 data("llm_id",env("PRIVATE_MODEL")));
         assertTrue(text(analysis,"analysis").contains("Review"));
     }
+    @Test @Order(2) void pullRequestsLoadOnePageAtATime() throws Exception {
+        var requests = new CopyOnWriteArrayList<String>();
+        var api = new Api("http://unused.invalid") {
+            @Override public JsonNode get(String path) {
+                requests.add(path);
+                var result = JSON.createArrayNode();
+                boolean first = path.endsWith("?page=1&limit=" + PAGE_SIZE);
+                boolean second = path.endsWith("?page=2&limit=" + PAGE_SIZE);
+                if (!first && !second) throw new AssertionError("Unexpected page request: " + path);
+                for (int i = 0; i < (first ? PAGE_SIZE : 1); i++)
+                    result.add(data("number", first ? 100 - i : 1, "name", "PR " + i, "status", "open"));
+                return result;
+            }
+        };
+        var page = fx(() -> {
+            var preview = new Main(api);
+            app.show(() -> new PullRequestsPage(preview, project, data("id", "paged-repo", "name", "Paged repository")));
+            return (PullRequestsPage)((ScrollPane)app.root.getCenter()).getContent();
+        });
+        waitFor(() -> !page.pulls.isDisabled() && page.pulls.getItems().size() == PAGE_SIZE);
+        assertEquals(1, requests.size());
+        assertTrue(fx(() -> page.newer.isDisabled()));
+        assertFalse(fx(() -> page.older.isDisabled()));
+        click(page, "Older");
+        waitFor(() -> !page.pulls.isDisabled() && page.pageNumber == 2);
+        assertEquals(1, fx(() -> page.pulls.getItems().getFirst().path("number").asInt()));
+        assertTrue(fx(() -> page.older.isDisabled()));
+        click(page, "Newer");
+        waitFor(() -> !page.pulls.isDisabled() && page.pageNumber == 1);
+        assertEquals(PAGE_SIZE, fx(() -> page.pulls.getItems().size()));
+        assertEquals(3, requests.size());
+        click(page, "Refresh");
+        waitFor(() -> !page.pulls.isDisabled() && requests.size() == 4);
+        assertTrue(fx(() -> page.newer.isDisabled()));
+    }
     @Test @Order(3) void messageAndSupportPolling() throws Exception {
         var recipient = owner.get("/user/" + env("MEMBER_ID"));
         var page = fx(() -> {

@@ -41,7 +41,7 @@ secrets are not saved by the client.
 | Private tasks | Create, read, update, delete, filter, and page through your own tasks |
 | Project tasks | Every member can read; only the project manager can create, assign, edit, and delete |
 | Members | View members; managers search/add/remove members and create/edit/copy joining codes |
-| Repositories | Managers manage repository links; members view PR labels/status and request AI analysis |
+| Repositories | Managers manage repository links; members page through PR labels/status and request AI analysis |
 | Database & SQL | Manage connection settings, inspect schema, generate SQL, review/execute it, save queries, and inspect run results |
 | AI models | Add/edit/delete your models, browse active shared models, send a message to a selected model |
 | Credits & plans | Read balance, purchase a plan, view purchase history, redeem a code |
@@ -68,6 +68,9 @@ Shared admin models cost 3 app credits per use. Personal models consume no app
 credits; any provider charges are separate. Generating SQL never executes it:
 review the SQL and choose Execute. Use Run saved query to record usage against
 a saved query. Deleting a saved query also deletes its run history.
+
+Pull requests load one page at a time. Use Older and Newer to browse history;
+Refresh returns to the newest page. Each page contains up to 50 requests.
 
 Plan purchases currently record a paid purchase and add credits immediately;
 the backend has no payment-provider integration. PR analysis is returned for
