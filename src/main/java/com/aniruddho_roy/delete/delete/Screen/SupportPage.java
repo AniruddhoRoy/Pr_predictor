@@ -1,0 +1,60 @@
+package com.aniruddho_roy.delete.delete.Screen;
+
+import com.aniruddho_roy.delete.delete.Main;
+import com.fasterxml.jackson.databind.JsonNode;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import static com.aniruddho_roy.delete.delete.Backend.Api.*;
+import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
+
+public class SupportPage extends VBox {
+    final Main app;
+    final TableView<JsonNode> tickets = table("Subject", "subject", "Status", "status", "Updated", "updated_at");
+    final TableView<JsonNode> messages = table("From", "sender_name", "Message", "message", "Sent", "created_at");
+    final TextArea draft = new TextArea();
+    int ticketOffset, messageOffset;
+    public SupportPage(Main app) {
+        this.app = app;
+        draft.setPromptText("Reply to support"); draft.setPrefRowCount(2); draft.setWrapText(true);
+        tickets.setPrefHeight(180); messages.setPrefHeight(220);
+        tickets.getSelectionModel().selectedItemProperty().addListener((o, old, item) -> { messageOffset = 0; refreshMessages(); });
+        getChildren().add(page("Support", "Open a ticket and follow replies. Messages refresh every 5 seconds.",
+                bar(primary("New ticket", () -> {
+                    var f = new Form("Contact support");
+                    f.text("subject", "Subject", "", true); f.area("message", "How can we help?", "", true);
+                    f.show().ifPresent(d -> app.call(tickets, () -> app.api.post("/support", d),
+                            n -> { ticketOffset = 0; loadTickets(id(n)); }));
+                }), button("Refresh tickets", () -> loadTickets(null)),
+                button("Previous tickets", () -> { ticketOffset = Math.max(0, ticketOffset - 50); loadTickets(null); }),
+                button("Next tickets", () -> { if (tickets.getItems().size() == 50) { ticketOffset += 50; loadTickets(null); } })),
+                tickets, messages, draft,
+                bar(primary("Send reply", () -> {
+                    var ticket = selected(tickets);
+                    if (ticket == null || draft.getText().isBlank()) return;
+                    if (text(ticket, "status").equals("closed")) { info("Ticket closed", "Support must reopen this ticket before you can reply."); return; }
+                    app.call(draft, () -> app.api.post("/support/" + id(ticket) + "/messages", data("message", draft.getText())),
+                            n -> { draft.clear(); messageOffset = 0; refreshMessages(); loadTickets(id(ticket)); });
+                }), button("Read selected reply", () -> {
+                    var m = selected(messages); if (m != null) detail(text(m, "sender_name"), text(m, "message"));
+                }), button("Older replies", () -> { if (messages.getItems().size() == 50) { messageOffset += 50; refreshMessages(); } }),
+                button("Newer replies", () -> { messageOffset = Math.max(0, messageOffset - 50); refreshMessages(); }))));
+        loadTickets(null); app.poll(this::refreshMessages);
+    }
+    void loadTickets(String select) {
+        app.call(tickets, () -> app.api.get("/support?limit=50&offset=" + ticketOffset), n -> {
+            var own = JSON.createArrayNode();
+            n.forEach(t -> { if (text(t, "user_id").equals(app.userId())) own.add(t); });
+            rows(tickets, own);
+            if (select != null) tickets.getItems().stream().filter(t -> id(t).equals(select)).findFirst().ifPresent(tickets.getSelectionModel()::select);
+        });
+    }
+    void refreshMessages() {
+        var ticket = tickets.getSelectionModel().getSelectedItem();
+        if (ticket == null) { messages.getItems().clear(); return; }
+        if (messages.isDisabled()) return;
+        String ticketId = id(ticket); int page = messageOffset;
+        app.call(messages, () -> app.api.get("/support/" + ticketId + "/messages?limit=50&offset=" + page), n -> {
+            if (id(tickets.getSelectionModel().getSelectedItem()).equals(ticketId) && messageOffset == page) rows(messages, n);
+        });
+    }
+}

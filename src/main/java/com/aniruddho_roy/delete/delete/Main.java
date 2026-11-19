@@ -29,12 +29,13 @@ public class Main extends Application {
         var scene = new Scene(root, 1220, 820);
         scene.getStylesheets().add(getClass().getResource("/css/light.css").toExternalForm());
         stage.setTitle("PR Workspace"); stage.setMinWidth(940); stage.setMinHeight(660);
+        status.setWrapText(true);
         stage.setScene(scene); login(); stage.show();
     }
     public String userId() { return id(user); }
     public void show(Supplier<Node> view) {
         if (poll != null) { poll.stop(); poll = null; }
-        generation++; status.setText(""); root.setCenter(view.get());
+        generation++; status.setText(""); root.setCenter(scroll(view.get()));
     }
     public void poll(Runnable refresh) {
         if (poll != null) poll.stop();
@@ -85,7 +86,7 @@ public class Main extends Application {
             });
             signIn.setDefaultButton(true);
             form.getChildren().addAll(new Label("API server"), server, new Label("Email"), email,
-                    new Label("Password"), password, bar(signIn, button("Create account", this::register)));
+                    new Label("Password"), password, bar(signIn, button("Create account", () -> { api.baseUrl = server.getText().strip(); register(); })));
             var wrap = new StackPane(form); wrap.setPadding(new Insets(40)); return wrap;
         });
     }
@@ -99,9 +100,24 @@ public class Main extends Application {
     public void home() {
         var sidebar = new VBox(12, label("PR Workspace", "brand"), label(text(user, "full_name"), "muted"), credits);
         sidebar.setPadding(new Insets(24, 18, 24, 18)); sidebar.setPrefWidth(220); sidebar.getStyleClass().add("sidebar");
+        sidebar.getChildren().add(button("AI models", () -> show(() -> new ModelsPage(this))));
+        sidebar.getChildren().add(button("Credits & plans", () -> show(() -> new CreditsPage(this))));
+        sidebar.getChildren().add(button("People", () -> show(() -> new DirectoryPage(this))));
+        sidebar.getChildren().add(button("Messages", () -> show(() -> new MessagesPage(this, null))));
+        sidebar.getChildren().add(button("Support", () -> show(() -> new SupportPage(this))));
         sidebar.getChildren().add(button("Account", () -> show(() -> new AccountPage(this))));
         sidebar.getChildren().add(button("Sign out", this::login));
         root.setLeft(sidebar); show(() -> new AccountPage(this)); refreshCredits();
+    }
+    public void chooseModel(Consumer<JsonNode> use) {
+        call(null, () -> api.get("/llms"), models -> {
+            var active = JSON.createArrayNode();
+            models.forEach(m -> { if (m.path("is_active").asBoolean()) active.add(m); });
+            if (active.isEmpty()) { info("No active models", "Add a model or ask support to configure a shared model."); return; }
+            var f = new Form("Choose an AI model");
+            f.choice("llm_id", "Model", active, "model", "", false);
+            f.show().ifPresent(d -> active.forEach(m -> { if (id(m).equals(text(d, "llm_id"))) use.accept(m); }));
+        });
     }
     @Override public void stop() { if (poll != null) poll.stop(); api.token = null; }
     public static void main(String[] args) { launch(args); }
