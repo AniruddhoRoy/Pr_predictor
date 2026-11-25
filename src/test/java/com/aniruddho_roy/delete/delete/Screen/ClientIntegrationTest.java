@@ -2,7 +2,7 @@ package com.aniruddho_roy.delete.delete.Screen;
 
 import com.aniruddho_roy.delete.delete.Main;
 import com.aniruddho_roy.delete.delete.Backend.Api;
-import com.aniruddho_roy.delete.delete.additional.Theme;
+
 import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.scene.paint.Color;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -13,7 +13,7 @@ import javafx.stage.*;
 import org.junit.jupiter.api.*;
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.function.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static com.aniruddho_roy.delete.delete.Backend.Api.*;
 import static com.aniruddho_roy.delete.delete.additional.Constants.*;
