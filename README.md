@@ -22,8 +22,8 @@ extraction is retried. No login details are stored there by the client.
 The small launcher uses the Windows .NET Framework; the client uses its
 bundled Java runtime.
 
-The app connects to `https://project-backend-vopy.onrender.com`.
-Sign in or create an account; an internet connection is required.
+The app connects to `http://127.0.0.1:8001`.
+Start the backend with `docker compose up -d` from its folder, then sign in or create an account.
 
 To rebuild on Windows with JDK 22:
 
@@ -51,7 +51,7 @@ included Maven wrapper. It does not change your system environment. You can
 also run `.\mvnw.cmd javafx:run` when `JAVA_HOME` is already configured.
 
 Sign in or create an account. The client connects directly to
-`https://project-backend-vopy.onrender.com`; there is no API-address field on the
+`http://127.0.0.1:8001`; there is no API-address field on the
 login screen. The API base address excludes `/docs`, which is the documentation
 page. If the backend is unavailable, the client shows a connection message.
 
@@ -70,6 +70,9 @@ same palette. The app always uses the light theme.
 
 Tokens stay in memory and are cleared on sign-out; passwords and database/model
 secrets are not saved by the client.
+
+Projects, tasks, models, and Database & SQL share the same reusable card layout.
+Database ports can be typed directly; the form accepts whole numbers from 1 to 65535.
 
 ## Screens
 
@@ -93,7 +96,14 @@ administrator status does not provide project management rights. Database
 connections and saved queries can be edited by their creator or the manager.
 Managers can see all project query runs; other members see their own.
 
-Database connections are opened by the deployed backend, so use a database
+For the local backend Compose setup, use host `mysql_test`, port `3306`,
+database `test_database`, user `test_user`, and password `test_password` in the
+connection form. From host tools such as MySQL Workbench, use `127.0.0.1:13309`.
+The client now points to this local backend by default. To use Render again,
+set `API_SERVER_URL` in `Constants.java` to `https://project-backend-vopy.onrender.com`
+and rebuild; local Docker database hosts will not be reachable from Render.
+
+Database connections are opened by the backend, so use a database
 hostname and port reachable from Render. A database running only on your
 computer cannot be reached using `localhost`, `mysql`, or `host.docker.internal`
 from Render. The `mysql:3306` defaults apply to the local Docker Compose setup.
@@ -127,7 +137,7 @@ the current request; the account summary tracks successful analysis counts.
 ## Administration
 
 Open the running backend's `/admin` page (normally
-`https://project-backend-vopy.onrender.com/admin`) to manage users, plans, redeem codes, prompts,
+`http://127.0.0.1:8001/admin`) to manage users, plans, redeem codes, prompts,
 shared models, and support tickets. The desktop app has no admin management
 screens.
 
@@ -149,7 +159,7 @@ Copy-Item -LiteralPath .git/delete-task.md -Destination task.md
 
 ## Verification
 
-`.mvnw.cmd test` compiles the client and tests. The desktop integration tests
+`.\mvnw.cmd test` compiles the client and runs isolated database-form tests without a server. The desktop integration tests
 run when `WORKSPACE_TEST_*` variables provide an isolated backend URL, fixture
 user tokens, and project/model/database IDs; otherwise they are skipped.
 They exercise task forms and permissions, model charges, SQL result tables,

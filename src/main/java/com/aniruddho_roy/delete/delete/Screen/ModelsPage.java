@@ -19,7 +19,7 @@ public class ModelsPage extends VBox {
         models.setPlaceholder(label("Add a model to use your own provider for PR analysis and SQL.", "muted"));
         systemModels.setPlaceholder(label("No system models are currently available.", "muted"));
         getChildren().add(page("AI models", "Manage models for PR analysis and SQL generation.",
-                card(label("Your models", "heading"), label("You control these connections. API keys can be replaced when editing.", "muted"),
+                card("Your models", "You control these connections. API keys can be replaced when editing.",
                         bar(primary("Add my model", () -> edit(null)), button("Edit my model", () -> {
                             var model = selected(models); if (model != null) edit(model);
                         }), button("Model details", () -> {
@@ -34,8 +34,7 @@ public class ModelsPage extends VBox {
                             if (model != null && confirm("Delete this model?"))
                                 app.call(models, () -> app.api.delete("/llms/" + id(model)), n -> reload());
                         }), button("Refresh", this::reload)), models),
-                card(label("System models", "heading"),
-                        label("Available to everyone. Each PR analysis or SQL generation uses " + SHARED_MODEL_CREDIT_COST + " credits.", "muted"),
+                card("System models", "Available to everyone. Each PR analysis or SQL generation uses " + SHARED_MODEL_CREDIT_COST + " credits.",
                         systemModels)));
         reload();
     }

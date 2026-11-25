@@ -36,8 +36,9 @@ public class TasksPage extends VBox {
         }));
         getChildren().add(page(project == null ? "My private tasks" : "Project tasks",
                 project == null ? "Only you can view and manage these tasks." : "Members can view tasks. The project manager manages them.",
+                card("Task list", "Filter by status or select a task to view its details.",
                 actions, tasks, bar(button("Previous", () -> { offset = Math.max(0, offset - PAGE_SIZE); reload(); }),
-                button("Next", () -> { if (tasks.getItems().size() == PAGE_SIZE) { offset += PAGE_SIZE; reload(); } }))));
+                button("Next", () -> { if (tasks.getItems().size() == PAGE_SIZE) { offset += PAGE_SIZE; reload(); } })))));
         reload();
     }
     void reload() {

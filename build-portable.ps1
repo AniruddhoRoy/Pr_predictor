@@ -49,7 +49,7 @@ PR Workspace - portable Windows x64 application
 
 1. Extract the entire ZIP to a folder.
 2. Open application.exe.
-3. Sign in or create an account. An internet connection is required.
+3. Make sure the backend is running, then sign in or create an account.
 
 Backend: $apiUrl
 Java is included. No Java installation or installer is needed.

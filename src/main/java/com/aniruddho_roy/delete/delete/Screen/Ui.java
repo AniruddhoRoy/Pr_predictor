@@ -103,6 +103,10 @@ public class Ui {
     public static VBox card(Node... content) {
         var box = new VBox(12, content); box.setPadding(new Insets(20)); box.getStyleClass().add("card"); return box;
     }
+    public static VBox card(String title, String description, Node... content) {
+        var box = card(label(title, "heading"), label(description, "muted"));
+        box.getChildren().addAll(content); return box;
+    }
     public static Label avatar(String name) {
         var result = label(name == null || name.isBlank() ? "?" : name.strip().substring(0, 1).toUpperCase(), "avatar");
         result.setMinSize(40, 40); result.setMaxSize(40, 40); return result;
@@ -210,8 +214,18 @@ public class Ui {
             add(key, label, input, () -> input.getValue() == null ? null : id(input.getValue()));
         }
         public void number(String key, String label, int value, int min, int max) {
-            var input = new Spinner<Integer>(min, max, value); input.setEditable(false);
-            add(key, label, input, input::getValue);
+            var input = new TextField(Integer.toString(value));
+            var invalid = Bindings.createBooleanBinding(() -> {
+                try {
+                    int number = Integer.parseInt(input.getText().strip());
+                    return number < min || number > max;
+                } catch (NumberFormatException error) { return true; }
+            }, input.textProperty());
+            add(key, label, input, () -> Integer.parseInt(input.getText().strip()));
+            var hint = Ui.label("Enter a whole number from " + min + " to " + max + ".", "error-text");
+            hint.visibleProperty().bind(invalid); hint.managedProperty().bind(invalid);
+            box.getChildren().add(hint);
+            dialog.getDialogPane().lookupButton(ButtonType.OK).disableProperty().bind(invalid);
         }
         public void check(String key, String label, boolean value) {
             var input = new CheckBox(label); input.setSelected(value);

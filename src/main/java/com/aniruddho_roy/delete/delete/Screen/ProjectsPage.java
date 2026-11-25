@@ -13,13 +13,14 @@ public class ProjectsPage extends VBox {
         var projects = table("Project", "name", "Status", "status", "Start", "start_date", "Deadline", "deadline");
         Runnable reload = () -> app.call(projects, () -> app.api.get("/projects"), n -> rows(projects, n));
         getChildren().add(page("Projects", "Create a workspace, join your team, and keep the work together.",
+                card("Your projects", "Open a project to view its tasks, databases, pull requests and team messages.",
                 bar(primary("New project", () -> edit(app, null, n -> reload.run())),
                 button("Join with a code", () -> {
                     var f = new Form("Join project"); f.text("code", "Joining code", "", true);
                     f.show().ifPresent(d -> app.call(this, () -> app.api.post("/projects/join", d), n -> reload.run()));
                 }), button("Open project", () -> {
                     var project = selected(projects); if (project != null) app.show(() -> new ProjectPage(app, project));
-                }), button("Refresh", reload)), projects));
+                }), button("Refresh", reload)), projects)));
         projects.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2 && projects.getSelectionModel().getSelectedItem() != null)
                 app.show(() -> new ProjectPage(app, projects.getSelectionModel().getSelectedItem()));

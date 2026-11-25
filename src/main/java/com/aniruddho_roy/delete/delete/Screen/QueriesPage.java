@@ -29,6 +29,7 @@ public class QueriesPage extends VBox {
             if (query != null) sql.setText(text(query, "sql_code"));
         });
         getChildren().add(page("Database & SQL", "Generate SQL, review it, then choose whether to execute it.",
+                card("Database connection", "Select the database you want to work with.",
                 bar(connections, button("Refresh", () -> loadConnections(null)),
                 primary("Add database", () -> connectionForm(null)), button("Edit database", () -> {
                     var c = connection(); if (c != null && canManage(c)) connectionForm(c);
@@ -38,10 +39,11 @@ public class QueriesPage extends VBox {
                         app.call(this, () -> app.api.delete("/queries/connections/" + id(c)), n -> loadConnections(null));
                 }), button("View schema", () -> {
                     var c = connection(); if (c != null) app.call(this, () -> app.api.get(base(c) + "/schema"), QueryResults::schema);
-                })),
+                }))),
+                card("SQL workspace", "Generate a query or type your own, then review it before running.",
                 sql, bar(primary("Generate SQL with AI", this::generate), button("Execute SQL", () -> execute(false)),
-                button("Save as new query", () -> saveForm(null))),
-                label("Saved queries", "heading"), saved,
+                button("Save as new query", () -> saveForm(null)))),
+                card("Saved queries", "Keep frequently used queries ready to run.", saved,
                 bar(button("Run saved query", () -> execute(true)), button("Update selected saved query", () -> {
                     var query = selected(saved); if (query != null && canManage(query)) saveForm(query);
                 }), button("Delete saved query", () -> {
@@ -50,15 +52,15 @@ public class QueriesPage extends VBox {
                         app.call(this, () -> app.api.delete("/queries/saved/" + id(query)), n -> loadData());
                 }), button("History for selected query", () -> {
                     var query = selected(saved); if (query != null) { historyFilter = id(query); offset = 0; historyLabel.setText("History · " + text(query, "name")); loadRuns(); }
-                })),
-                historyLabel, label("Managers see all member runs; other members see their own.", "muted"), runs,
+                }))),
+                card(historyLabel, label("Managers see all member runs; other members see their own.", "muted"), runs,
                 bar(button("View run result", () -> {
                     var run = selected(runs); if (run != null) QueryResults.show(run);
                 }), button("View executed SQL", () -> {
                     var run = selected(runs); if (run != null) detail("Executed SQL", text(run, "sql_code"));
                 }), button("All history", () -> { historyFilter = ""; offset = 0; historyLabel.setText("All query history"); loadRuns(); }),
                 button("Older runs", () -> { if (runs.getItems().size() == PAGE_SIZE) { offset += PAGE_SIZE; loadRuns(); } }),
-                button("Newer runs", () -> { offset = Math.max(0, offset - PAGE_SIZE); loadRuns(); }))));
+                button("Newer runs", () -> { offset = Math.max(0, offset - PAGE_SIZE); loadRuns(); })))));
         loadConnections(null);
     }
     String base(JsonNode connection) { return "/queries/connections/" + id(connection); }
@@ -95,10 +97,11 @@ public class QueriesPage extends VBox {
     }
     void connectionForm(JsonNode c) {
         var f = new Form(c == null ? "Add MySQL connection" : "Edit MySQL connection");
-        f.box.getChildren().add(label("Bundled MySQL: " + DEFAULT_DATABASE_HOST + ":" + DEFAULT_DATABASE_PORT
-                + ".\nFor a database on your computer, use host.docker.internal and its published port.", "muted"));
+        f.note("Use a database host reachable from the backend server. "
+                + "For the local Docker test database, use mysql_test:3306.");
         f.text("name", "Connection name", text(c, "name"), true);
-        f.text("host", "Host", c == null ? DEFAULT_DATABASE_HOST : text(c, "host"), true);
+        f.text("host", "Host", c == null ? DEFAULT_DATABASE_HOST : text(c, "host"), true)
+                .setPromptText("Database hostname or IP address");
         f.number("port", "Port", c == null ? DEFAULT_DATABASE_PORT : c.path("port").asInt(), 1, 65535);
         f.text("database_name", "Database name", text(c, "database_name"), true);
         f.text("user_name", "Database user", text(c, "user_name"), true);
