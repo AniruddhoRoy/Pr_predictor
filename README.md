@@ -123,6 +123,11 @@ totals track successful analyses since activity tracking was enabled; earlier
 unrecorded analyses are not included. The backend requires the one-time
 `migrate_account_stats.sql` migration when updating an existing database.
 
+Each AI model has a friendly **Name** (for example, `My Gemini model`) and a
+**Model name** containing the provider's exact identifier (for example,
+`gemini-3.5-flash-lite`). Renaming the friendly name does not change the provider
+identifier. SQL and PR model pickers show the friendly name and credit cost.
+
 The AI model screen shows detailed settings only for models you own. System
 models show their name, availability, and credit cost; API keys stay write-only.
 
@@ -165,7 +170,7 @@ Copy-Item -LiteralPath .git/delete-task.md -Destination task.md
 
 ## Verification
 
-`.\mvnw.cmd test` compiles the client and runs isolated database-form tests without a server. The desktop integration tests
+`.\mvnw.cmd test` compiles the client and runs isolated database and model form tests without a server. The desktop integration tests
 run when `WORKSPACE_TEST_*` variables provide an isolated backend URL, fixture
 user tokens, and project/model/database IDs; otherwise they are skipped.
 They exercise task forms and permissions, model charges, SQL result tables,

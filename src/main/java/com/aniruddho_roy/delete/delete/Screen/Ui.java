@@ -91,7 +91,7 @@ public class Ui {
         combo.setConverter(new StringConverter<>() {
             public String toString(JsonNode n) {
                 if (n == null) return "None";
-                String value = text(n, label);
+                String value = label.equals("model") ? modelName(n) : text(n, label);
                 if (label.equals("model")) value += n.path("is_shared").asBoolean() ? " · " + SHARED_MODEL_CREDIT_COST + " credits" : " · 0 credits";
                 return value;
             }
@@ -100,6 +100,9 @@ public class Ui {
         combo.getSelectionModel().selectFirst(); return combo;
     }
 
+    public static String modelName(JsonNode model) {
+        return text(model, "name").isBlank() ? text(model, "model") : text(model, "name");
+    }
     public static VBox card(Node... content) {
         var box = new VBox(12, content); box.setPadding(new Insets(20)); box.getStyleClass().add("card"); return box;
     }

@@ -10,8 +10,8 @@ import static com.aniruddho_roy.delete.delete.Screen.Ui.*;
 
 public class ModelsPage extends VBox {
     final Main app;
-    final TableView<JsonNode> models = table("Model", "model", "API server", "server_url", "Status", "is_active", "Added", "created_at");
-    final TableView<JsonNode> systemModels = table("Model", "model", "Usage cost", "cost", "Availability", "availability");
+    final TableView<JsonNode> models = table("Name", "name", "Model name", "model", "API server", "server_url", "Status", "is_active", "Added", "created_at");
+    final TableView<JsonNode> systemModels = table("Name", "name", "Usage cost", "cost", "Availability", "availability");
 
     public ModelsPage(Main app) {
         this.app = app;
@@ -24,7 +24,8 @@ public class ModelsPage extends VBox {
                             var model = selected(models); if (model != null) edit(model);
                         }), button("Model details", () -> {
                             var model = selected(models);
-                            if (model != null) detail(text(model, "model"), "Model: " + text(model, "model")
+                            if (model != null) detail(modelName(model), "Name: " + modelName(model)
+                                    + "\nModel name: " + text(model, "model")
                                     + "\nAPI server: " + text(model, "server_url")
                                     + "\nStatus: " + (model.path("is_active").asBoolean() ? "Active" : "Inactive")
                                     + "\nAdded: " + when(text(model, "created_at"))
@@ -40,7 +41,9 @@ public class ModelsPage extends VBox {
     }
     void edit(JsonNode model) {
         var f = new Form(model == null ? "Add model" : "Edit model");
-        f.text("model", "Model name", text(model, "model"), true);
+        f.text("name", "Name", modelName(model), true).setPromptText("My Gemini model");
+        f.text("model", "Model name", text(model, "model"), true).setPromptText("gemini-3.5-flash-lite");
+        f.note("Name is your display name. Model name must match the provider's exact model identifier.");
         f.text("server_url", "API base URL", text(model, "server_url"), true);
         f.password("api_key", model == null ? "API key (optional)" : "New API key (blank keeps current)", model != null);
         f.check("is_active", "Active", model == null || model.path("is_active").asBoolean());
@@ -52,7 +55,7 @@ public class ModelsPage extends VBox {
             var own = JSON.createArrayNode(); var shared = JSON.createArrayNode();
             result.forEach(model -> {
                 if (text(model, "owner_id").equals(app.userId())) own.add(model);
-                else if (model.path("is_shared").asBoolean()) shared.add(data("id", id(model), "model", text(model, "model"),
+                else if (model.path("is_shared").asBoolean()) shared.add(data("id", id(model), "name", modelName(model),
                         "cost", SHARED_MODEL_CREDIT_COST + " credits / request", "availability", "Available"));
             });
             rows(models, own); rows(systemModels, shared);
