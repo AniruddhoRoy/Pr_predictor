@@ -97,11 +97,10 @@ public class QueriesPage extends VBox {
     }
     void connectionForm(JsonNode c) {
         var f = new Form(c == null ? "Add MySQL connection" : "Edit MySQL connection");
-        f.note("Use a database host reachable from the backend server. "
-                + "For the local Docker test database, use mysql_test:3306.");
+        f.note("Enter a hostname only (no mysql://). The database must be reachable from the backend.");
         f.text("name", "Connection name", text(c, "name"), true);
         f.text("host", "Host", c == null ? DEFAULT_DATABASE_HOST : text(c, "host"), true)
-                .setPromptText("Database hostname or IP address");
+                .setPromptText("localhost or db.example.com");
         f.number("port", "Port", c == null ? DEFAULT_DATABASE_PORT : c.path("port").asInt(), 1, 65535);
         f.text("database_name", "Database name", text(c, "database_name"), true);
         f.text("user_name", "Database user", text(c, "user_name"), true);

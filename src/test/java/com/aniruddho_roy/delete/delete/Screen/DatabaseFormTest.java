@@ -81,8 +81,15 @@ class DatabaseFormTest {
         });
         waitFor(() -> dialog() == null && !page.isDisabled() && !page.connections.isDisabled());
     }
-    @Test void creatingConnectionSendsDirectlyTypedPort() throws Exception {
+    @Test void creatingConnectionSendsCustomCredentialsAndTypedPort() throws Exception {
         open(false);
+        fx(() -> {
+            field("host").setText("db.example.com");
+            field("database_name").setText("reports");
+            field("user_name").setText("report_user");
+            field("password").setText("test-only-password");
+            return null;
+        });
         assertEquals("3306", fx(() -> field("port").getText()));
         submitPort("26458");
         assertEquals(1, api.writes.get());
@@ -91,14 +98,28 @@ class DatabaseFormTest {
         assertEquals(26458, api.body.path("port").asInt());
         assertTrue(api.body.path("port").isIntegralNumber());
         assertEquals("project", api.body.path("project_id").asText());
+        assertEquals("db.example.com", api.body.path("host").asText());
+        assertEquals("reports", api.body.path("database_name").asText());
+        assertEquals("report_user", api.body.path("user_name").asText());
+        assertEquals("test-only-password", api.body.path("password").asText());
+        assertEquals("mysql", api.body.path("database_type").asText());
     }
     @Test void editingConnectionSendsDirectlyTypedPort() throws Exception {
         open(true);
+        fx(() -> {
+            field("host").setText("warehouse.example.com");
+            field("database_name").setText("analytics");
+            field("user_name").setText("analyst");
+            return null;
+        });
         assertEquals("3306", fx(() -> field("port").getText()));
         submitPort("3309");
         assertEquals("PUT", api.method);
         assertEquals("/queries/connections/connection", api.path);
         assertEquals(3309, api.body.path("port").asInt());
+        assertEquals("warehouse.example.com", api.body.path("host").asText());
+        assertEquals("analytics", api.body.path("database_name").asText());
+        assertEquals("analyst", api.body.path("user_name").asText());
         assertTrue(api.body.path("password").isNull(), "A blank edit password must keep the stored password");
     }
     @Test void invalidPortsCannotBeSaved() throws Exception {

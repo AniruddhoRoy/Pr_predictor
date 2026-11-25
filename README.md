@@ -96,17 +96,23 @@ administrator status does not provide project management rights. Database
 connections and saved queries can be edited by their creator or the manager.
 Managers can see all project query runs; other members see their own.
 
-For the local backend Compose setup, use host `mysql_test`, port `3306`,
-database `test_database`, user `test_user`, and password `test_password` in the
-connection form. From host tools such as MySQL Workbench, use `127.0.0.1:13309`.
-The client now points to this local backend by default. To use Render again,
-set `API_SERVER_URL` in `Constants.java` to `https://project-backend-vopy.onrender.com`
-and rebuild; local Docker database hosts will not be reachable from Render.
+Database connections support MySQL without SSL. Enter the hostname (without
+`mysql://`), port, database name, username, and password for your database.
+The host field starts blank; local or remote hosts work when reachable from
+the backend. Servers that require SSL and PostgreSQL connections (including
+Neon and Prisma Postgres) are not supported.
 
-Database connections are opened by the backend, so use a database
-hostname and port reachable from Render. A database running only on your
-computer cannot be reached using `localhost`, `mysql`, or `host.docker.internal`
-from Render. The `mysql:3306` defaults apply to the local Docker Compose setup.
+For the local backend Compose setup, use `localhost` or `127.0.0.1`, port
+`13309`, database `test_database`, user `test_user`, and password
+`test_password`. The local backend maps loopback hosts to the Docker host.
+The direct Docker address `mysql_test:3306` also works. Host tools such as
+MySQL Workbench use `127.0.0.1:13309`.
+
+For a remote MySQL database, enter its actual hostname, port and credentials.
+To use Render again, set `API_SERVER_URL` in `Constants.java` to
+`https://project-backend-vopy.onrender.com` and rebuild. A remote backend
+cannot access a database on your computer through `localhost` or Docker
+service names.
 
 Messages and support replies refresh every five seconds while their screen is
 open. Polling stops when navigating away or signing out. Network requests run
