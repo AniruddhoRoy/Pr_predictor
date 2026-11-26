@@ -101,8 +101,15 @@ Database ports can be typed directly; the form accepts whole numbers from 1 to 6
 | Messages | One-to-one chats with message bubbles, edit/delete your own messages, and read older pages |
 | Support | Open tickets, send replies, read support messages and current ticket status |
 
-Open a project to see its repositories and database connections. Use **Members**,
-**Repositories**, **Messages**, or **Database connections** to work in that project.
+Open a project and choose **Tasks** to see its task list. The project owner can assign
+a task to a member and link it to a repository. The other project buttons open
+**Members**, **Repositories**, **Messages**, and **Database connections**.
+
+In a connection's **SQL workspace**, enter a name and choose **Save query** to keep
+the SQL in the editor. **Saved queries & history** lets you reopen a query, run it
+again, or view earlier results. Members see their own runs. The project owner can
+also see each member's runs, execution times, and results.
+
 The project owner manages membership and repositories. The connection creator
 and the project owner can edit or delete a database connection.
 

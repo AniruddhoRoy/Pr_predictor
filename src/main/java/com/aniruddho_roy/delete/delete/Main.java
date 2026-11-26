@@ -2,10 +2,8 @@ package com.aniruddho_roy.delete.delete;
 
 import com.aniruddho_roy.delete.delete.storage.TokenStorage;
 import javafx.application.Application;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
