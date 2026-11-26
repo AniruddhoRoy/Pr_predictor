@@ -5,9 +5,19 @@ The interface uses a light theme only. Administrator management lives in the
 backend's web pages.
 
 Login and account creation use matching full-screen forms with a branded side
-panel. Passwords can be shown or hidden. Registration checks the password
-confirmation and returns to sign-in with the email filled in; validation and
-server errors appear beside the form.
+panel. Registration asks for your name, email and password, then returns to
+login with the email filled in. Server errors appear below the form.
+
+## Authentication
+
+The app starts at login each time. `api/Auth.java` has only `register` and
+`login`. The form runs the request in a background JavaFX `Task` so the window
+stays responsive. A successful login saves the token and opens Dashboard.
+
+`storage/TokenStorage.java` has three methods: `saveToken`, `getToken` and
+`clearToken`. It saves the token in `%USERPROFILE%\.pr-workspace\token`.
+**Account → Sign out** deletes the token and returns to login.
+All requests use `Constants.API_SERVER_URL`.
 
 ## Single-file Windows application
 

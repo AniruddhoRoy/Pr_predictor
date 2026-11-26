@@ -1,6 +1,7 @@
 package com.aniruddho_roy.delete.delete.ui;
 
 import com.aniruddho_roy.delete.delete.Navigator;
+import com.aniruddho_roy.delete.delete.storage.TokenStorage;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -57,11 +58,14 @@ public class Sidebar extends VBox {
         addLink("AI Models", "AIModels", navigator::loadAIModelsScreen);
         addLink("People", "People", navigator::loadPeopleScreen);
         addLink("Support", "Support", navigator::loadSupportScreen);
+//        addLink("Log Out", "Log Out", TokenStorage.clearToken());
+
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
         Label footer = new Label("Your workspace, in one place.");
         footer.setStyle("-fx-text-fill: " + COLORS.get("muted") + "; -fx-font-size: 10;");
+        getChildren().add(logoutButton(navigator));
         getChildren().addAll(spacer, footer);
     }
 
@@ -95,5 +99,27 @@ public class Sidebar extends VBox {
                 + "-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 1;"
                 + "-fx-padding: 0 14; -fx-font-size: 13; -fx-cursor: hand;"
                 + "-fx-font-weight: " + (active ? "bold;" : "normal;"));
+    }
+    private Button logoutButton(Navigator navigator){
+        Button button = new Button("log out");
+        boolean active = false;
+        String background = active ? "primary-soft" : button.isHover() ? "surface-alt" : "surface";
+        String text = active ? "primary" : "text";
+        String border = button.isFocused() ? "primary" : "transparent";
+        button.setStyle("-fx-background-color: " + COLORS.get(background) + ";"
+                + "-fx-text-fill: " + COLORS.get(text) + ";"
+                + "-fx-border-color: " + COLORS.get(border) + ";"
+                + "-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 1;"
+                + "-fx-padding: 0 14; -fx-font-size: 13; -fx-cursor: hand;"
+                + "-fx-font-weight: " + (active ? "bold;" : "normal;"));
+        button.setOnAction(e->{
+            try {
+                TokenStorage.removeToken();
+                navigator.loadAuthScreen();
+            }catch (Exception ex){
+                System.out.println("Error While removing tokens");
+            }
+        });
+        return button;
     }
 }
