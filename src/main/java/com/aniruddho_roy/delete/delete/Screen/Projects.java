@@ -95,6 +95,7 @@ public class Projects extends BaseScreen {
         TextArea description = new TextArea();
         description.setPrefRowCount(3);
         description.setWrapText(true);
+        // have to change this combo box
         ComboBox<String> status = new ComboBox<>();
         status.getItems().addAll("planned", "active", "on_hold", "completed", "archived");
         status.setValue("planned");

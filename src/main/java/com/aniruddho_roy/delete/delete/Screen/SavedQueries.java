@@ -131,7 +131,11 @@ public class SavedQueries extends BaseScreen {
             showError(failure.getMessage());
         }
     }
-
+    private static String truncate(String s, int max) {
+        if (s == null || s.length() <= max) return s;
+        if (max <= 3) return s.substring(0, max);
+        return s.substring(0, max - 3) + "...";
+    }
     private void history(String queryId, int offset) {
         try {
             JsonNode history = api.listRuns(connectionId, queryId, PAGE_SIZE + 1, offset);
@@ -139,7 +143,7 @@ public class SavedQueries extends BaseScreen {
             card.getChildren().add(new Label(queryId == null ? "All query runs" : "Runs for this saved query"));
             for (int i = 0; i < Math.min(history.size(), PAGE_SIZE); i++) {
                 JsonNode run = history.get(i);
-                card.getChildren().add(new InfoRow("SQL", run.path("sql_code").asText(), runInfo(run),
+                card.getChildren().add(new InfoRow("SQL",truncate(run.path("sql_code").asText(),100) , runInfo(run),
                         new ActionButton("View result", () -> result(run, () -> history(queryId, offset)), false)));
             }
             if (history.isEmpty()) card.getChildren().add(new Label("No runs yet."));
