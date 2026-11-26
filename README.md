@@ -68,7 +68,7 @@ page. If the backend is unavailable, the client shows a connection message.
 Project settings live in
 `src/main/java/com/aniruddho_roy/delete/delete/additional/Constants.java`:
 the application name, API server URL, fixed 1220 × 820 window size, light
-stylesheet, sidebar/login widths, database defaults, polling interval, page size,
+stylesheet, sidebar/login widths, database defaults, page size,
 AI credit cost, and timeouts.
 Edit that file and rebuild to change these settings. The main window cannot
 be resized.
@@ -92,19 +92,19 @@ Database ports can be typed directly; the form accepts whole numbers from 1 to 6
 | Projects | Create/edit/delete projects, join by code, open the project workspace |
 | Private tasks | Create, read, update, delete, filter, and page through your own tasks |
 | Project tasks | Every member can read; only the project manager can create, assign, edit, and delete |
-| Members | View members; managers search/add/remove members and create/edit/copy joining codes |
+| Members | View the roster. Managers can add or remove members and create, copy, enable, or disable join codes. |
 | Repositories | Managers manage repository links; members page through PR labels/status and request AI analysis |
-| Database & SQL | Manage connection settings, inspect schema, generate SQL, review/execute it, save queries, and inspect run results |
+| Database connections | Manage MySQL connections, view the schema, and open the SQL workspace to generate, review, and execute a query. |
 | AI models | Manage your model settings and browse a minimal system-model list; models are used only for PR analysis or SQL |
 | Credits & plans | Read balance, purchase a plan, view purchase history, redeem a code |
 | People | Search users by name/email and start a direct conversation |
 | Messages | One-to-one chats with message bubbles, edit/delete your own messages, and read older pages |
 | Support | Open tickets, send replies, read support messages and current ticket status |
 
-Project tools and the project Messages tab are inside the project workspace. The project owner is the manager;
-administrator status does not provide project management rights. Database
-connections and saved queries can be edited by their creator or the manager.
-Managers can see all project query runs; other members see their own.
+Open a project to see its repositories and database connections. Use **Members**,
+**Repositories**, **Messages**, or **Database connections** to work in that project.
+The project owner manages membership and repositories. The connection creator
+and the project owner can edit or delete a database connection.
 
 Database connections support MySQL without SSL. Enter the hostname (without
 `mysql://`), port, database name, username, and password for your database.
@@ -124,9 +124,9 @@ To use Render again, set `API_SERVER_URL` in `Constants.java` to
 cannot access a database on your computer through `localhost` or Docker
 service names.
 
-Messages and support replies refresh every five seconds while their screen is
-open. Polling stops when navigating away or signing out. Network requests run
-off the UI thread. Errors from the backend are shown in the status area.
+Messages load when you open the inbox or a conversation. Click **Refresh** to
+check for new conversations or messages. Refresh keeps your unsent draft and
+the history page you are reading.
 
 The account summary counts your own activity across projects. PR analysis
 totals track successful analyses since activity tracking was enabled; earlier
@@ -143,13 +143,17 @@ models show their name, availability, and credit cost; API keys stay write-only.
 
 System models cost 3 app credits for each PR analysis or SQL generation. The
 model picker checks the available balance and shows an explicit warning when
-it is insufficient. A server-side HTTP 402 also opens a warning dialog. Personal models consume no app
+it is insufficient. The analysis screen also displays credit errors returned by the backend. Personal models consume no app
 credits; any provider charges are separate. Generating SQL never executes it:
 review the SQL and choose Execute. Use Run saved query to record usage against
 a saved query. Deleting a saved query also deletes its run history.
 
 Only open pull requests are fetched, one page at a time. Use Older and Newer;
 Refresh returns to the newest page. Each page contains up to 50 requests.
+Click **Analyze** beside a pull request to open its analysis screen. Choose a
+model and click **Run analysis**. The spinner shows when the request is running.
+The result and credit cost appear on the same screen. **Back to pull requests**
+returns to the repository page you were viewing.
 
 Plan purchases currently record a paid purchase and add credits immediately;
 the backend has no payment-provider integration. PR analysis text is returned for
@@ -184,4 +188,4 @@ Copy-Item -LiteralPath .git/delete-task.md -Destination task.md
 run when `WORKSPACE_TEST_*` variables provide an isolated backend URL, fixture
 user tokens, and project/model/database IDs; otherwise they are skipped.
 They exercise task forms and permissions, model charges, SQL result tables,
-PR analysis requests, message/support polling, and light-only navigation.
+PR analysis requests, messages and support replies, and light-only navigation.

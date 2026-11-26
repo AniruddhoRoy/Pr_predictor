@@ -19,7 +19,6 @@ public final class Constants {
     public static final int MESSAGE_BUBBLE_MAX_WIDTH = 430;
     public static final String LIGHT_STYLESHEET = "/css/light.css";
 
-    public static final int MESSAGE_POLL_SECONDS = 5;
     public static final int SHARED_MODEL_CREDIT_COST = 3;
     public static final int PAGE_SIZE = 50;
     public static final int CONNECT_TIMEOUT_SECONDS = 10;
@@ -46,6 +45,7 @@ public final class Constants {
             entry("error-soft", "#FFF0F1"),
             entry("auth-wash", "#F4F6FF"),
             entry("auth-shadow", "rgba(30, 41, 70, 0.10)"),
+            entry("dropdown-shadow", "rgba(25, 36, 59, 0.14)"),
             entry("transparent", "transparent")
     );
 

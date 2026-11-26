@@ -1,7 +1,10 @@
 package com.aniruddho_roy.delete.delete.Screen;
 
 import com.aniruddho_roy.delete.delete.Navigator;
+import com.aniruddho_roy.delete.delete.api.*;
 import com.aniruddho_roy.delete.delete.ui.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -11,98 +14,128 @@ import javafx.scene.layout.*;
 import static com.aniruddho_roy.delete.delete.additional.Constants.*;
 
 public class Dashboard extends BaseScreen {
+    private final HBox stats = new HBox(12);
+    private final VBox projectList = new VBox(12);
+    private final Label message = new Label();
+    private final ActionButton refresh = new ActionButton("Refresh", this::loadDashboard, false);
+
     public Dashboard(Navigator navigator) {
         super(navigator);
-        VBox page = new VBox(22);
-        page.setPadding(new Insets(28));
-        page.setStyle("-fx-background-color: " + COLORS.get("background") + ";");
+        setCenter(buildPage());
+        loadDashboard();
+    }
 
-        VBox heading = new VBox(6, text("Dashboard", 28, "text", true),
-                text("Your projects, conversations and AI tools in one place.", 13, "muted", false));
-        HBox.setHgrow(heading, Priority.ALWAYS);
-        HBox header = new HBox(16, heading, new Badge("Sample data", "primary"));
+    private ScrollPane buildPage() {
+        Label title = heading("Dashboard", 28);
+        HBox.setHgrow(title, Priority.ALWAYS);
+        title.setMaxWidth(Double.MAX_VALUE);
+        HBox header = new HBox(12, title, refresh);
         header.setAlignment(Pos.CENTER_LEFT);
 
-        // Sample values for the design preview.
-        GridPane stats = new GridPane();
-        stats.setHgap(16);
-        for (int i = 0; i < 4; i++) {
-            ColumnConstraints column = new ColumnConstraints();
-            column.setPercentWidth(25);
-            stats.getColumnConstraints().add(column);
-        }
-        stats.add(new StatCard("Projects", "04", "Across your workspace"), 0, 0);
-        stats.add(new StatCard("Private tasks", "12", "Your next steps, organized"), 1, 0);
-        stats.add(new StatCard("AI credits", "120", SHARED_MODEL_CREDIT_COST + " credits per system request"), 2, 0);
-        stats.add(new StatCard("AI models", "03", "Personal and shared models"), 3, 0);
-
-        Card projects = new Card();
-        VBox projectHeading = new VBox(4, text("Recent projects", 17, "text", true),
-                text("A look at what you are building.", 12, "muted", false));
-        projectHeading.setMinWidth(0);
-        HBox.setHgrow(projectHeading, Priority.ALWAYS);
-        HBox projectHeader = new HBox(12, projectHeading,
-                new ActionButton("View all", navigator::loadProjectsScreen, false));
+        Label projectTitle = heading("Recent projects", 17);
+        projectTitle.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(projectTitle, Priority.ALWAYS);
+        HBox projectHeader = new HBox(12, projectTitle, new ActionButton("View all", navigator::loadProjectsScreen, false));
         projectHeader.setAlignment(Pos.CENTER_LEFT);
-        projects.getChildren().addAll(projectHeader,
-                new InfoRow("WP", "Workspace platform", "Frontend, backend and API", new Badge("8 tasks", "primary")),
-                divider(),
-                new InfoRow("CP", "Campus portal", "Academic tools for students", new Badge("5 tasks", "success")),
-                divider(),
-                new InfoRow("MT", "Mobile toolkit", "A simpler mobile experience", new Badge("3 tasks", "warning")));
+        Card projects = new Card();
+        projects.getChildren().addAll(projectHeader, projectList);
         HBox.setHgrow(projects, Priority.ALWAYS);
 
-        Card quickActions = new Card();
-        quickActions.setMinWidth(260);
-        quickActions.setPrefWidth(280);
-        quickActions.setMaxWidth(280);
-        quickActions.getChildren().addAll(text("Quick actions", 17, "text", true),
-                text("Pick up where you left off.", 12, "muted", false),
-                quickAction("Open private tasks", navigator::loadPrivateTasksScreen),
-                quickAction("Browse AI models", navigator::loadAIModelsScreen),
-                quickAction("Open messages", navigator::loadMessagesScreen));
-        HBox workspace = new HBox(20, projects, quickActions);
+        Card actions = new Card();
+        actions.setPrefWidth(260);
+        actions.getChildren().addAll(heading("Quick actions", 17),
+                new ActionButton("Open private tasks", navigator::loadPrivateTasksScreen, false),
+                new ActionButton("Browse AI models", navigator::loadAIModelsScreen, false),
+                new ActionButton("Open messages", navigator::loadMessagesScreen, false));
 
-        VBox creditText = new VBox(6, text("Make your AI credits go further", 16, "text", true),
-                text("System models use " + SHARED_MODEL_CREDIT_COST
-                        + " credits per request. Use your own model without spending credits.", 12, "muted", false));
-        creditText.setMinWidth(0);
-        HBox.setHgrow(creditText, Priority.ALWAYS);
-        ActionButton models = new ActionButton("My AI models", navigator::loadAIModelsScreen, true);
-        HBox creditGuide = new HBox(24, creditText, models);
-        creditGuide.setAlignment(Pos.CENTER_LEFT);
-        creditGuide.setPadding(new Insets(20));
-        creditGuide.setStyle("-fx-background-color: " + COLORS.get("primary-soft") + "; -fx-background-radius: 16;");
+        Card credits = new Card();
+        credits.getChildren().addAll(heading("AI credits", 17),
+                new Label("System models use " + SHARED_MODEL_CREDIT_COST + " credits per request. Your own models are free to use."),
+                new ActionButton("My AI models", navigator::loadAIModelsScreen, true));
 
-        page.getChildren().addAll(header, stats, workspace, creditGuide);
+        message.setWrapText(true);
+        message.managedProperty().bind(message.visibleProperty());
+        VBox page = new VBox(20, header, message, stats, new HBox(16, projects, actions), credits);
+        page.setPadding(new Insets(28));
         ScrollPane scroll = new ScrollPane(page);
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scroll.setStyle("-fx-background: " + COLORS.get("background") + "; -fx-background-color: "
-                + COLORS.get("background") + "; -fx-padding: 0; -fx-border-width: 0;");
-        setCenter(scroll);
+        scroll.setStyle("-fx-background: " + COLORS.get("background") + "; -fx-background-color: " + COLORS.get("background") + ";");
+        return scroll;
     }
 
-    private ActionButton quickAction(String title, Runnable action) {
-        ActionButton button = new ActionButton(title, action, false);
-        button.setMaxWidth(Double.MAX_VALUE);
-        button.setAlignment(Pos.CENTER_LEFT);
-        return button;
+    private void loadDashboard() {
+        refresh.setDisable(true);
+        showMessage("Loading dashboard…", "muted");
+        Thread.startVirtualThread(() -> {
+            try {
+                JsonNode summary = new UserApi().mySummary();
+                String projectCount = summary.required("total_projects").asText();
+                String credits = summary.required("credits").asText();
+                JsonNode projects = new ProjectApi().listProjects();
+                int tasks = countPrivateTasks();
+                int models = new LlmApi().listModels().size();
+                Platform.runLater(() -> {
+                    stats.getChildren().setAll(
+                            stat("Projects", projectCount, "Projects you belong to"),
+                            stat("Private tasks", String.valueOf(tasks), "Tasks in your personal list"),
+                            stat("AI credits", credits, "Available to spend"),
+                            stat("AI models", String.valueOf(models), "Personal and shared models"));
+                    showProjects(projects);
+                    showMessage("", "muted");
+                    refresh.setDisable(false);
+                });
+            } catch (Exception error) {
+                Platform.runLater(() -> {
+                    String reason = error.getMessage();
+                    showMessage(reason == null || reason.isBlank() ? "Could not load the dashboard." : reason, "error");
+                    refresh.setDisable(false);
+                });
+            }
+        });
     }
 
-    private static Label text(String value, int size, String color, boolean bold) {
-        Label label = new Label(value);
-        label.setWrapText(true);
-        label.setStyle("-fx-font-size: " + size + "px; -fx-text-fill: " + COLORS.get(color)
-                + "; -fx-font-weight: " + (bold ? "bold" : "normal") + ";");
+    private int countPrivateTasks() throws Exception {
+        TaskApi api = new TaskApi();
+        int total = 0;
+        int pageSize = 100;
+        int count;
+        do {
+            count = api.listTasks(null, null, pageSize, total).size();
+            total += count;
+        } while (count == pageSize);
+        return total;
+    }
+
+    private void showProjects(JsonNode projects) {
+        projectList.getChildren().clear();
+        if (projects.isEmpty()) projectList.getChildren().add(new Label("No projects yet."));
+        for (int i = 0; i < Math.min(3, projects.size()); i++) {
+            JsonNode project = projects.get(i);
+            String name = project.path("name").asText();
+            String initial = name.isEmpty() ? "" : name.substring(0, name.offsetByCodePoints(0, 1));
+            String status = project.path("status").asText().replace('_', ' ');
+            projectList.getChildren().add(new InfoRow(initial, name, project.path("description").asText(""),
+                    new Badge(status, "primary")));
+        }
+    }
+
+    private void showMessage(String text, String color) {
+        message.setText(text);
+        message.setVisible(!text.isEmpty());
+        message.setStyle("-fx-text-fill: " + COLORS.get(color) + ";");
+    }
+
+    private Label heading(String text, int size) {
+        Label label = new Label(text);
+        label.setStyle("-fx-font-size: " + size + "px; -fx-font-weight: bold; -fx-text-fill: " + COLORS.get("text") + ";");
         return label;
     }
 
-    private static Region divider() {
-        Region line = new Region();
-        line.setMinHeight(1);
-        line.setMaxHeight(1);
-        line.setStyle("-fx-background-color: " + COLORS.get("border") + ";");
-        return line;
+    private StatCard stat(String title, String value, String note) {
+        StatCard card = new StatCard(title, value, note);
+        card.setPrefWidth(200);
+        HBox.setHgrow(card, Priority.ALWAYS);
+        return card;
     }
 }

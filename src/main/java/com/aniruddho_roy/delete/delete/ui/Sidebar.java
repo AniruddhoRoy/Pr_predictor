@@ -56,6 +56,7 @@ public class Sidebar extends VBox {
         addLink("Private Tasks", "PrivateTasks", navigator::loadPrivateTasksScreen);
         addLink("Messages", "Messages", navigator::loadMessagesScreen);
         addLink("AI Models", "AIModels", navigator::loadAIModelsScreen);
+        addLink("Credits & Plans", "CreditsPlans", navigator::loadCreditsPlansScreen);
         addLink("People", "People", navigator::loadPeopleScreen);
         addLink("Support", "Support", navigator::loadSupportScreen);
 //        addLink("Log Out", "Log Out", TokenStorage.clearToken());

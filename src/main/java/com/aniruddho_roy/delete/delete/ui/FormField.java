@@ -43,6 +43,10 @@ public class FormField extends VBox {
                 + "-fx-padding: 0 12 0 12;";
     }
 
+    public void setText(String value) {
+        input.setText(value);
+    }
+
     public String getText() {
         return input.getText();
     }
