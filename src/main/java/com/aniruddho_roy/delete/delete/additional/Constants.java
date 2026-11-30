@@ -6,6 +6,7 @@ import static java.util.Map.entry;
 public final class Constants {
     public static final String APPLICATION_NAME = "PR Workspace";
     public static final String API_SERVER_URL = "http://127.0.0.1:8001";
+//    public static final String API_SERVER_URL = "https://project-backend-vopy.onrender.com";
     public static final String DEFAULT_DATABASE_HOST = "";
     public static final int DEFAULT_DATABASE_PORT = 3306;
 
