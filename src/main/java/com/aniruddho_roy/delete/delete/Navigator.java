@@ -29,11 +29,11 @@ public class Navigator {
     }
 
     public void navigate(Scene scene) {
-        if (!scene.getStylesheets().contains(DROPDOWN_STYLESHEET)) {
-            Parent root = scene.getRoot();
-            root.setStyle(PALETTE + root.getStyle());
-            scene.getStylesheets().add(DROPDOWN_STYLESHEET);
-        }
+//        if (!scene.getStylesheets().contains(DROPDOWN_STYLESHEET)) {
+//            Parent root = scene.getRoot();
+//            root.setStyle(PALETTE + root.getStyle());
+//            scene.getStylesheets().add(DROPDOWN_STYLESHEET);
+//        }
         stage.setScene(scene);
     }
 
