@@ -102,18 +102,7 @@ public class Sidebar extends VBox {
                 + "-fx-font-weight: " + (active ? "bold;" : "normal;"));
     }
     private Button logoutButton(Navigator navigator){
-        Button button = new Button("log out");
-        boolean active = false;
-        String background = active ? "primary-soft" : button.isHover() ? "surface-alt" : "surface";
-        String text = active ? "primary" : "text";
-        String border = button.isFocused() ? "primary" : "transparent";
-        button.setStyle("-fx-background-color: " + COLORS.get(background) + ";"
-                + "-fx-text-fill: " + COLORS.get(text) + ";"
-                + "-fx-border-color: " + COLORS.get(border) + ";"
-                + "-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 1;"
-                + "-fx-padding: 0 14; -fx-font-size: 13; -fx-cursor: hand;"
-                + "-fx-font-weight: " + (active ? "bold;" : "normal;"));
-        button.setOnAction(e->{
+        return ActionButton.red("Log out", () -> {
             try {
                 TokenStorage.removeToken();
                 navigator.loadAuthScreen();
@@ -121,6 +110,5 @@ public class Sidebar extends VBox {
                 System.out.println("Error While removing tokens");
             }
         });
-        return button;
     }
 }

@@ -87,8 +87,8 @@ public class Navigator {
 //    }
 
     public void loadPullRequestAnalysisScreen(String projectId, String repoId, String repoName, int number, String prTitle) {
-        Scene pullList = stage.getScene();
-        show(new PullRequestAnalysis(this, projectId, repoId, repoName, number, prTitle, () -> navigate(pullList)));
+        Parent pullList = mainScene.getRoot();
+        show(new PullRequestAnalysis(this, projectId, repoId, repoName, number, prTitle, () -> show(pullList)));
     }
 
     public void loadProjectTasksScreen(String projectId, String projectName) {

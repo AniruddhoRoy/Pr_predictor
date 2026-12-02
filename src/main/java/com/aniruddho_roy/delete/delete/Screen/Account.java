@@ -34,10 +34,10 @@ public class Account extends BaseScreen {
         Label title = heading("Account", 28);
         title.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(title, Priority.ALWAYS);
-        ActionButton signOut = new ActionButton("Sign out", () -> {
+        ActionButton signOut = ActionButton.red("Sign out", () -> {
             TokenStorage.removeToken();
             navigator.loadAuthScreen();
-        }, false);
+        });
         signOut.setId("account-sign-out");
         ActionButton refresh = new ActionButton("Refresh", this::load, false);
         refresh.setId("account-refresh");
